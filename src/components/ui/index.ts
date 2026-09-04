@@ -13,3 +13,7 @@ export * from "./dialog";
 export * from "./drawer";
 export * from "./dropdown-menu";
 export * from "./confirm-dialog";
+export * from "./tabs";
+export * from "./tooltip";
+export * from "./breadcrumb";
+export * from "./pagination";
