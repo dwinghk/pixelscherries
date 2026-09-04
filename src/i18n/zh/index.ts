@@ -1,0 +1,32 @@
+export default {
+  common: {
+    appName: "COM 仪表板",
+    search: "搜索",
+    account: "账户",
+    notifications: "通知",
+    theme: "主题",
+    language: "语言",
+    resetDemo: "重置演示数据",
+    logout: "登出",
+  },
+  nav: {
+    dashboards: "仪表板",
+    analytics: "分析",
+    sales: "销售概览",
+    apps: "应用",
+    crm: "客户关系管理",
+    projects: "项目调度器",
+    chat: "聊天",
+    email: "电子邮件模板",
+    ui: "UI 组件",
+    auth: "认证页面",
+    errors: "错误页面",
+  },
+  dashboards: {
+    title: "分析",
+    revenue: "收入",
+    sessions: "会话",
+    conversion: "转化率",
+    users: "活跃用户",
+  },
+};

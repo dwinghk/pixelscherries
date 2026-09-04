@@ -1,0 +1,32 @@
+export default {
+  common: {
+    appName: "COM Dashboard",
+    search: "Search",
+    account: "Account",
+    notifications: "Notifications",
+    theme: "Theme",
+    language: "Language",
+    resetDemo: "Reset demo data",
+    logout: "Log out",
+  },
+  nav: {
+    dashboards: "Dashboards",
+    analytics: "Analytics",
+    sales: "Sales overview",
+    apps: "Apps",
+    crm: "CRM",
+    projects: "Project Scheduler",
+    chat: "Chat",
+    email: "Email templates",
+    ui: "UI Components",
+    auth: "Auth Pages",
+    errors: "Error Pages",
+  },
+  dashboards: {
+    title: "Analytics",
+    revenue: "Revenue",
+    sessions: "Sessions",
+    conversion: "Conversion",
+    users: "Active Users",
+  },
+};
