@@ -5,11 +5,14 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/noto-sans-sc";
 import "./styles/globals.css";
 import App from "./app/App";
+import { initI18n } from "./i18n";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>
-);
+initI18n().then(() => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>
+  );
+});

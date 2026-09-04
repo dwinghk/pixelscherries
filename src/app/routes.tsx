@@ -1,0 +1,27 @@
+import { lazy } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { AppLayout } from "./AppLayout";
+
+const AnalyticsPage = lazy(() => import("@/features/dashboards/analytics/AnalyticsPage"));
+const ShowcasePage = lazy(() => import("@/features/showcase/ShowcasePage"));
+const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
+const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/dashboards/analytics" replace />} />
+
+      {/* App shell */}
+      <Route path="/" element={<AppLayout />}>
+        <Route path="dashboards/analytics" element={<AnalyticsPage />} />
+        <Route path="ui/components" element={<ShowcasePage />} />
+      </Route>
+
+      {/* Auth & errors — no shell */}
+      <Route path="auth/login" element={<LoginPage />} />
+      <Route path="*" element={<ErrorPage code={404} />} />
+      <Route path="errors/:code" element={<ErrorPage />} />
+    </Routes>
+  );
+}
