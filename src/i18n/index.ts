@@ -19,7 +19,7 @@ function ensureInited(lng: string): Promise<void> {
   if (i18next.isInitialized) {
     return i18next.changeLanguage(lng).then(() => undefined);
   }
-  return i18next.use(initReactI18next).init({ ...baseOptions, lng });
+  return i18next.use(initReactI18next).init({ ...baseOptions, lng }).then(() => undefined);
 }
 
 export async function initI18n(lng?: string): Promise<TFunction> {
