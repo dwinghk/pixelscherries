@@ -9,3 +9,7 @@ export * from "./select";
 export * from "./checkbox";
 export * from "./radio";
 export * from "./switch";
+export * from "./dialog";
+export * from "./drawer";
+export * from "./dropdown-menu";
+export * from "./confirm-dialog";
