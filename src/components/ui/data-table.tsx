@@ -54,7 +54,7 @@ export function DataTable<T extends object>({
   const safePage = Math.min(page, totalPages);
   const paged = sorted.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  function toggleSort(key: string, sortValue: (r: T) => number | string) {
+  function toggleSort(key: string) {
     setSort((s) => (s?.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "asc" }));
     setPage(1);
   }
@@ -81,7 +81,7 @@ export function DataTable<T extends object>({
                   {col.sortable ? (
                     <button
                       className="inline-flex items-center gap-1 hover:text-sm-700 dark:hover:text-sm-200"
-                      onClick={() => toggleSort(col.key, col.sortValue!)}
+                      onClick={() => toggleSort(col.key)}
                     >
                       {col.header}
                       {sort?.key === col.key ? (sort.dir === "asc" ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />) : null}
