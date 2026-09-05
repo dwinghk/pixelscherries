@@ -97,6 +97,7 @@ const descriptions: Record<string, string> = {
   toasts: "Transient notification messages.",
   tooltip: "Contextual hover hints.",
   "form-layouts": "Common form layout patterns.",
+  images: "Responsive images with shapes and object-fit.",
 };
 
 const demos: Record<string, ReactNode> = {
