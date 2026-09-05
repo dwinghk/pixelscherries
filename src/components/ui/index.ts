@@ -29,3 +29,4 @@ export * from "./kpi-stat-card";
 export * from "./chart-card";
 export * from "./file-dropzone";
 export * from "./image";
+export * from "./table";

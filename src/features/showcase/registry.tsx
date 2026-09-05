@@ -98,6 +98,7 @@ const descriptions: Record<string, string> = {
   tooltip: "Contextual hover hints.",
   "form-layouts": "Common form layout patterns.",
   images: "Responsive images with shapes and object-fit.",
+  "basic-tables": "Simple tables with cells, badges and actions.",
 };
 
 const demos: Record<string, ReactNode> = {

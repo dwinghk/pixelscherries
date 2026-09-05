@@ -13,6 +13,7 @@ const DropdownsPage = lazy(() => import("@/features/showcase/DropdownsPage"));
 const ImagesPage = lazy(() => import("@/features/showcase/ImagesPage"));
 const PaginationPage = lazy(() => import("@/features/showcase/PaginationPage"));
 const SpinnersPage = lazy(() => import("@/features/showcase/SpinnersPage"));
+const BasicTablesPage = lazy(() => import("@/features/showcase/BasicTablesPage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
 
@@ -33,6 +34,7 @@ export function AppRoutes() {
         <Route path="ui/components/images" element={<ImagesPage />} />
         <Route path="ui/components/pagination" element={<PaginationPage />} />
         <Route path="ui/components/spinner" element={<SpinnersPage />} />
+        <Route path="ui/components/basic-tables" element={<BasicTablesPage />} />
         <Route path="ui/components/:id" element={<ShowcaseComponentPage />} />
       </Route>
 
