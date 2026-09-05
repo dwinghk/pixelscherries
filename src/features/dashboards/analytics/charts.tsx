@@ -25,7 +25,7 @@ const COLORS = ["var(--acc-1)", "#3b82f6", "#94a3b8"];
 
 export function DeviceDonut() {
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={280}>
       <PieChart>
         <Pie data={deviceShare} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
           {deviceShare.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}

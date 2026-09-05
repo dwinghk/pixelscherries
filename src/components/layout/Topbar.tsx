@@ -20,7 +20,7 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
       >
         <Menu className="h-4 w-4" />
       </button>
-      <div className="relative hidden w-64 sm:block">
+      <div className="relative hidden w-64 shrink-0 sm:block">
         <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
         <Input className="pl-8" placeholder="Search…" />
       </div>
