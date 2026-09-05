@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface PaginationProps {
@@ -6,40 +6,93 @@ export interface PaginationProps {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  size?: "sm" | "md" | "lg";
+  siblings?: number;
+  showEdges?: boolean;
 }
 
-export function Pagination({ page, pageSize, total, onPageChange }: PaginationProps) {
+const sizeMap = {
+  sm: "h-7 min-w-7 px-2 text-xs",
+  md: "h-8 min-w-8 px-2.5 text-sm",
+  lg: "h-10 min-w-10 px-3 text-sm",
+};
+
+function getPages(current: number, total: number, siblings: number): (number | "l" | "r")[] {
+  if (total <= 1) return [1];
+  const items: (number | "l" | "r")[] = [];
+  const start = Math.max(2, current - siblings);
+  const end = Math.min(total - 1, current + siblings);
+  items.push(1);
+  if (start > 2) items.push("l");
+  for (let i = start; i <= end; i++) items.push(i);
+  if (end < total - 1) items.push("r");
+  items.push(total);
+  return items;
+}
+
+export function Pagination({ page, pageSize, total, onPageChange, size = "md", siblings = 1, showEdges = false }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  const btn = cn(
+    "inline-flex items-center justify-center rounded-md text-sm-500 transition-colors hover:bg-sm-100 disabled:opacity-40 disabled:pointer-events-none dark:text-sm-300 dark:hover:bg-sm-800",
+    sizeMap[size]
+  );
+
   return (
-    <div className="flex items-center gap-1 text-sm">
+    <div className="flex flex-wrap items-center gap-1 text-sm">
+      {showEdges && (
+        <button
+          className={btn}
+          disabled={page <= 1}
+          onClick={() => onPageChange(1)}
+          aria-label="First page"
+        >
+          <ChevronsLeft className="h-4 w-4" />
+        </button>
+      )}
       <button
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-sm-100 disabled:opacity-40 dark:hover:bg-sm-800"
+        className={btn}
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
         aria-label="Previous"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
-      {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-        <button
-          key={p}
-          onClick={() => onPageChange(p)}
-          className={cn(
-            "h-8 min-w-8 rounded-md px-2",
-            p === page ? "bg-brand font-semibold text-white" : "hover:bg-sm-100 dark:hover:bg-sm-800"
-          )}
-        >
-          {p}
-        </button>
-      ))}
+
+      {getPages(page, pages, siblings).map((p, i) =>
+        p === "l" || p === "r" ? (
+          <span key={`${p}-${i}`} className="px-1 text-sm-400">…</span>
+        ) : (
+          <button
+            key={p}
+            onClick={() => onPageChange(p)}
+            className={cn(
+              btn,
+              p === page && "bg-brand font-semibold text-white hover:bg-brand"
+            )}
+          >
+            {p}
+          </button>
+        )
+      )}
+
       <button
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-sm-100 disabled:opacity-40 dark:hover:bg-sm-800"
+        className={btn}
         disabled={page >= pages}
         onClick={() => onPageChange(page + 1)}
         aria-label="Next"
       >
         <ChevronRight className="h-4 w-4" />
       </button>
+      {showEdges && (
+        <button
+          className={btn}
+          disabled={page >= pages}
+          onClick={() => onPageChange(pages)}
+          aria-label="Last page"
+        >
+          <ChevronsRight className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }
