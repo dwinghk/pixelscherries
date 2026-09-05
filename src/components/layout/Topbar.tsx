@@ -1,4 +1,4 @@
-import { Search, Sun, Moon, Bell, LogOut } from "lucide-react";
+import { Search, Sun, Moon, Bell, LogOut, Menu } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useToast } from "@/components/ui/toast-provider";
@@ -6,13 +6,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 
-export function Topbar() {
+export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
   const { theme, toggleTheme, setAccent } = useTheme();
   const { locale, setLocale } = useLocale();
   const { toast } = useToast();
 
   return (
     <header className="flex h-14 items-center gap-3 border-b border-sm-200 bg-white px-4 dark:border-sm-800 dark:bg-sm-900">
+      <button
+        onClick={onToggleSidebar}
+        className="rounded-md p-2 hover:bg-sm-100 dark:hover:bg-sm-800"
+        aria-label="Toggle sidebar"
+      >
+        <Menu className="h-4 w-4" />
+      </button>
       <div className="relative hidden w-64 sm:block">
         <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
         <Input className="pl-8" placeholder="Search…" />
