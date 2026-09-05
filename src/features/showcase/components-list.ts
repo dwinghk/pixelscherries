@@ -27,4 +27,5 @@ export const componentList: ComponentListItem[] = [
   { id: "tabs", label: "Tabs" },
   { id: "toasts", label: "Toasts" },
   { id: "tooltip", label: "Tooltips" },
+  { id: "form-layouts", label: "Form Layouts" },
 ];

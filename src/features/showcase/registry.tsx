@@ -96,6 +96,7 @@ const descriptions: Record<string, string> = {
   tabs: "Switch between grouped content.",
   toasts: "Transient notification messages.",
   tooltip: "Contextual hover hints.",
+  "form-layouts": "Common form layout patterns.",
 };
 
 const demos: Record<string, ReactNode> = {
