@@ -23,7 +23,7 @@ function ensureInited(lng: string): Promise<void> {
 }
 
 export async function initI18n(lng?: string): Promise<TFunction> {
-  const resolved = lng ?? (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
+  const resolved = lng ?? "en";
   await ensureInited(resolved);
   return i18next.t;
 }

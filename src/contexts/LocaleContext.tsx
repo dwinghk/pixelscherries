@@ -13,12 +13,7 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    const saved = storage.get<Locale>("locale");
-    if (saved) return saved;
-    const nav = navigator.language.toLowerCase();
-    return nav.startsWith("zh") ? "zh" : "en";
-  });
+  const [locale, setLocaleState] = useState<Locale>(() => storage.get<Locale>("locale") ?? "en");
 
   useEffect(() => {
     document.documentElement.lang = locale;
