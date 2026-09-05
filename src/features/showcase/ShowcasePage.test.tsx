@@ -1,5 +1,6 @@
 import { beforeAll, describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { MockLocaleProvider } from "@/test/helpers";
 import { initI18n } from "@/i18n";
@@ -14,7 +15,9 @@ describe("ShowcasePage", () => {
     render(
       <ThemeProvider>
         <MockLocaleProvider>
-          <ShowcasePage />
+          <MemoryRouter>
+            <ShowcasePage />
+          </MemoryRouter>
         </MockLocaleProvider>
       </ThemeProvider>
     );

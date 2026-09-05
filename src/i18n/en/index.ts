@@ -20,6 +20,7 @@ export default {
     chat: "Chat",
     email: "Email templates",
     ui: "UI Components",
+    components: "Components",
     auth: "Auth Pages",
     errors: "Error Pages",
   },

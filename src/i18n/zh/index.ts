@@ -20,6 +20,7 @@ export default {
     chat: "聊天",
     email: "电子邮件模板",
     ui: "UI 组件",
+    components: "组件",
     auth: "认证页面",
     errors: "错误页面",
   },

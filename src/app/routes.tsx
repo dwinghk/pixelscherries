@@ -5,6 +5,7 @@ import { AppLayout } from "./AppLayout";
 const AnalyticsPage = lazy(() => import("@/features/dashboards/analytics/AnalyticsPage"));
 const ProjectsPage = lazy(() => import("@/features/dashboards/projects/ProjectsPage"));
 const ShowcasePage = lazy(() => import("@/features/showcase/ShowcasePage"));
+const ShowcaseComponentPage = lazy(() => import("@/features/showcase/ShowcaseComponentPage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
 
@@ -18,6 +19,7 @@ export function AppRoutes() {
         <Route path="dashboards/analytics" element={<AnalyticsPage />} />
         <Route path="dashboards/projects" element={<ProjectsPage />} />
         <Route path="ui/components" element={<ShowcasePage />} />
+        <Route path="ui/components/:id" element={<ShowcaseComponentPage />} />
       </Route>
 
       {/* Auth & errors — no shell */}
