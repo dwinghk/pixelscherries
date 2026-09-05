@@ -23,7 +23,7 @@ describe("LoginPage", () => {
         </MockLocaleProvider>
       </ThemeProvider>
     );
-    await user.click(screen.getByRole("button", { name: /sign in/i }));
+    await user.click(screen.getByRole("button", { name: /log in/i }));
     expect(await screen.findByText("Invalid email")).toBeInTheDocument();
   });
 });
