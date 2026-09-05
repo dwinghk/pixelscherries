@@ -12,6 +12,7 @@ export default {
   nav: {
     dashboards: "仪表板",
     analytics: "分析",
+    projectsDashboard: "项目",
     sales: "销售概览",
     apps: "应用",
     crm: "客户关系管理",
@@ -24,6 +25,7 @@ export default {
   },
   dashboards: {
     title: "分析",
+    projects: "项目",
     revenue: "收入",
     sessions: "会话",
     conversion: "转化率",

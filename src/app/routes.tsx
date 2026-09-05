@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./AppLayout";
 
 const AnalyticsPage = lazy(() => import("@/features/dashboards/analytics/AnalyticsPage"));
+const ProjectsPage = lazy(() => import("@/features/dashboards/projects/ProjectsPage"));
 const ShowcasePage = lazy(() => import("@/features/showcase/ShowcasePage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
@@ -15,6 +16,7 @@ export function AppRoutes() {
       {/* App shell */}
       <Route path="/" element={<AppLayout />}>
         <Route path="dashboards/analytics" element={<AnalyticsPage />} />
+        <Route path="dashboards/projects" element={<ProjectsPage />} />
         <Route path="ui/components" element={<ShowcasePage />} />
       </Route>
 

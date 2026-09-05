@@ -12,6 +12,7 @@ export default {
   nav: {
     dashboards: "Dashboards",
     analytics: "Analytics",
+    projectsDashboard: "Projects",
     sales: "Sales overview",
     apps: "Apps",
     crm: "CRM",
@@ -24,6 +25,7 @@ export default {
   },
   dashboards: {
     title: "Analytics",
+    projects: "Projects",
     revenue: "Revenue",
     sessions: "Sessions",
     conversion: "Conversion",

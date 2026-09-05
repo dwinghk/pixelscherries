@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, TrendingUp, Users, FolderKanban, MessageSquare, Mail, Component, Lock, ShieldAlert } from "lucide-react";
+import { LayoutDashboard, TrendingUp, ClipboardList, Users, FolderKanban, MessageSquare, Mail, Component, Lock, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 
 const main = [
   { to: "/dashboards/analytics", icon: LayoutDashboard, label: "nav.dashboards" },
+  { to: "/dashboards/projects", icon: ClipboardList, label: "nav.projectsDashboard" },
   { to: "/dashboards/sales", icon: TrendingUp, label: "nav.sales" },
 ];
 const apps = [
