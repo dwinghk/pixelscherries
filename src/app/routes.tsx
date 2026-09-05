@@ -16,6 +16,7 @@ const SpinnersPage = lazy(() => import("@/features/showcase/SpinnersPage"));
 const BasicTablesPage = lazy(() => import("@/features/showcase/BasicTablesPage"));
 const DataTablesPage = lazy(() => import("@/features/showcase/DataTablesPage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
+const ComingSoonPage = lazy(() => import("@/features/auth/ComingSoonPage"));
 const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
 
 export function AppRoutes() {
@@ -42,6 +43,7 @@ export function AppRoutes() {
 
       {/* Auth & errors — no shell */}
       <Route path="auth/login" element={<LoginPage />} />
+      <Route path="auth/coming-soon" element={<ComingSoonPage />} />
       <Route path="*" element={<ErrorPage code={404} />} />
       <Route path="errors/:code" element={<ErrorPage />} />
     </Routes>

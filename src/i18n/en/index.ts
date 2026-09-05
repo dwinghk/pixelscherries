@@ -22,6 +22,7 @@ export default {
     ui: "UI Components",
     components: "Components",
     auth: "Auth Pages",
+    comingSoon: "Coming Soon",
     errors: "Error Pages",
   },
   dashboards: {

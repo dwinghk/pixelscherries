@@ -10,6 +10,7 @@ import {
   Mail,
   Component,
   Lock,
+  Hourglass,
   ShieldAlert,
   ChevronDown,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const apps = [
 ];
 const extras = [
   { to: "/auth/login", icon: Lock, label: "nav.auth" },
+  { to: "/auth/coming-soon", icon: Hourglass, label: "nav.comingSoon" },
   { to: "/errors/404", icon: ShieldAlert, label: "nav.errors" },
 ];
 

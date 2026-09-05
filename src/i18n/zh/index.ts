@@ -22,6 +22,7 @@ export default {
     ui: "UI 组件",
     components: "组件",
     auth: "认证页面",
+    comingSoon: "即将推出",
     errors: "错误页面",
   },
   dashboards: {
