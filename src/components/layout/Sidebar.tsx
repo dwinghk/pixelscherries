@@ -35,7 +35,7 @@ const extras = [
 
 const subItemClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "flex items-center gap-2 rounded-lg px-3 py-1.5 pl-9 text-sm text-sm-400 transition-colors hover:bg-sm-800/70 hover:text-white",
+    "flex items-center gap-2 rounded-lg py-1.5 pl-10 pr-3 text-sm text-sm-400 transition-colors hover:bg-sm-800/70 hover:text-white",
     isActive && "text-[var(--acc-1)] font-medium"
   );
 
@@ -106,6 +106,12 @@ function ComponentsGroup({ collapsed }: { collapsed: boolean }) {
   );
 }
 
+function SectionLabel({ children, spaced }: { children: string; spaced?: boolean }) {
+  return (
+    <p className={cn("px-3 pb-1 text-[11px] uppercase tracking-wider text-sm-500", spaced && "mt-5")}>{children}</p>
+  );
+}
+
 export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: { collapsed: boolean; mobileOpen: boolean; onCloseMobile: () => void }) {
   return (
     <>
@@ -120,17 +126,17 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: { collapsed: b
           collapsed ? "md:w-16 md:px-2" : "md:w-60"
         )}
       >
-        <div className={cn("flex items-center gap-2 px-2 pt-1", collapsed && "justify-center px-0")}>
+        <div className={cn("mb-4 flex h-9 items-center gap-2.5 px-3", collapsed && "mb-4 justify-center px-0")}>
           <div className="h-8 w-8 shrink-0 rounded-lg bg-brand" />
           {!collapsed && <span className="text-sm font-semibold text-white">COM Dashboard</span>}
         </div>
         <nav className="flex flex-col gap-1 overflow-y-auto">
-          {!collapsed && <p className="px-3 text-[11px] uppercase tracking-wider text-sm-500">Overview</p>}
+          {!collapsed && <SectionLabel>Overview</SectionLabel>}
           {main.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} />)}
-          {!collapsed && <p className="mt-4 px-3 text-[11px] uppercase tracking-wider text-sm-500">Apps</p>}
+          {!collapsed && <SectionLabel spaced>Apps</SectionLabel>}
           {apps.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} />)}
           <ComponentsGroup collapsed={collapsed} />
-          {!collapsed && <p className="mt-4 px-3 text-[11px] uppercase tracking-wider text-sm-500">Pages</p>}
+          {!collapsed && <SectionLabel spaced>Pages</SectionLabel>}
           {extras.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} />)}
         </nav>
       </aside>
