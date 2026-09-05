@@ -9,6 +9,7 @@ const ShowcaseComponentPage = lazy(() => import("@/features/showcase/ShowcaseCom
 const FormLayoutsPage = lazy(() => import("@/features/showcase/FormLayoutsPage"));
 const CardsPage = lazy(() => import("@/features/showcase/CardsPage"));
 const AvatarsPage = lazy(() => import("@/features/showcase/AvatarsPage"));
+const DropdownsPage = lazy(() => import("@/features/showcase/DropdownsPage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const ErrorPage = lazy(() => import("@/features/errors/ErrorPage"));
 
@@ -25,6 +26,7 @@ export function AppRoutes() {
         <Route path="ui/components/form-layouts" element={<FormLayoutsPage />} />
         <Route path="ui/components/cards" element={<CardsPage />} />
         <Route path="ui/components/avatar" element={<AvatarsPage />} />
+        <Route path="ui/components/dropdown-menu" element={<DropdownsPage />} />
         <Route path="ui/components/:id" element={<ShowcaseComponentPage />} />
       </Route>
 
