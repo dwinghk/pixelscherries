@@ -16,6 +16,7 @@ export default {
     sales: "销售概览",
     apps: "应用",
     crm: "客户关系管理",
+    kanban: "看板",
     projects: "项目调度器",
     chat: "聊天",
     email: "电子邮件模板",

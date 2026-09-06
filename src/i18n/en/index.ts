@@ -16,6 +16,7 @@ export default {
     sales: "Sales overview",
     apps: "Apps",
     crm: "CRM",
+    kanban: "Kanban",
     projects: "Project Scheduler",
     chat: "Chat",
     email: "Email templates",

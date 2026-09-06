@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Users,
   FolderKanban,
+  SquareKanban,
   MessageSquare,
   Mail,
   Component,
@@ -25,6 +26,7 @@ const main = [
 ];
 const apps = [
   { to: "/apps/crm", icon: Users, label: "nav.crm" },
+  { to: "/apps/kanban", icon: SquareKanban, label: "nav.kanban" },
   { to: "/apps/projects", icon: FolderKanban, label: "nav.projects" },
   { to: "/apps/chat", icon: MessageSquare, label: "nav.chat" },
   { to: "/apps/email-templates", icon: Mail, label: "nav.email" },
