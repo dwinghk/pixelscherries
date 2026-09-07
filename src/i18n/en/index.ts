@@ -20,6 +20,7 @@ export default {
     projects: "Project Scheduler",
     chat: "Chat",
     email: "Email templates",
+    editProfile: "Edit Profile",
     ui: "UI Components",
     components: "Components",
     auth: "Auth Pages",

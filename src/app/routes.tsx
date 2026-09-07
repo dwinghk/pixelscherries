@@ -7,6 +7,7 @@ const ProjectsPage = lazy(() => import("@/features/dashboards/projects/ProjectsP
 const CrmPage = lazy(() => import("@/features/crm/CrmPage"));
 const ChatPage = lazy(() => import("@/features/chat/ChatPage"));
 const KanbanPage = lazy(() => import("@/features/kanban/KanbanPage"));
+const EditProfilePage = lazy(() => import("@/features/profile/EditProfilePage"));
 const ShowcasePage = lazy(() => import("@/features/showcase/ShowcasePage"));
 const ShowcaseComponentPage = lazy(() => import("@/features/showcase/ShowcaseComponentPage"));
 const FormLayoutsPage = lazy(() => import("@/features/showcase/FormLayoutsPage"));
@@ -34,6 +35,7 @@ export function AppRoutes() {
         <Route path="apps/crm" element={<CrmPage />} />
         <Route path="apps/chat" element={<ChatPage />} />
         <Route path="apps/kanban" element={<KanbanPage />} />
+        <Route path="apps/edit-profile" element={<EditProfilePage />} />
         <Route path="ui/components" element={<ShowcasePage />} />
         <Route path="ui/components/form-layouts" element={<FormLayoutsPage />} />
         <Route path="ui/components/cards" element={<CardsPage />} />

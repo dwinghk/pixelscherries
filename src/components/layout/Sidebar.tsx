@@ -9,6 +9,7 @@ import {
   SquareKanban,
   MessageSquare,
   Mail,
+  UserCircle,
   Component,
   Lock,
   Hourglass,
@@ -30,6 +31,7 @@ const apps = [
   { to: "/apps/projects", icon: FolderKanban, label: "nav.projects" },
   { to: "/apps/chat", icon: MessageSquare, label: "nav.chat" },
   { to: "/apps/email-templates", icon: Mail, label: "nav.email" },
+  { to: "/apps/edit-profile", icon: UserCircle, label: "nav.editProfile" },
 ];
 const extras = [
   { to: "/auth/login", icon: Lock, label: "nav.auth" },

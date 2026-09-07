@@ -20,6 +20,7 @@ export default {
     projects: "项目调度器",
     chat: "聊天",
     email: "电子邮件模板",
+    editProfile: "编辑个人资料",
     ui: "UI 组件",
     components: "组件",
     auth: "认证页面",
