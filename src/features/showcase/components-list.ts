@@ -4,6 +4,8 @@ export interface ComponentListItem {
 }
 
 export const componentList: ComponentListItem[] = [
+  { id: "issues", label: "Issues" },
+  { id: "text-editor", label: "Text Editor" },
   { id: "alerts", label: "Alerts" },
   { id: "avatar", label: "Avatar" },
   { id: "badge", label: "Badge" },
@@ -13,6 +15,7 @@ export const componentList: ComponentListItem[] = [
   { id: "checkbox-radio", label: "Checkbox & Radio" },
   { id: "confirm-dialog", label: "Confirm Dialog" },
   { id: "data-table", label: "Data Table" },
+  { id: "date-picker", label: "Date Picker" },
   { id: "dialog", label: "Dialog / Modal" },
   { id: "drawer", label: "Drawer" },
   { id: "dropdown-menu", label: "Dropdowns" },

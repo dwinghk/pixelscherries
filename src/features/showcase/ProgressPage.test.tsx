@@ -9,18 +9,37 @@ beforeAll(async () => {
   await initI18n("en");
 });
 
+function renderPage() {
+  return render(
+    <ThemeProvider>
+      <MockLocaleProvider>
+        <ProgressPage />
+      </MockLocaleProvider>
+    </ThemeProvider>
+  );
+}
+
 describe("ProgressPage", () => {
-  it("renders the progress variants", () => {
-    render(
-      <ThemeProvider>
-        <MockLocaleProvider>
-          <ProgressPage />
-        </MockLocaleProvider>
-      </ThemeProvider>
-    );
-    expect(screen.getByText("Basic")).toBeInTheDocument();
-    expect(screen.getByText("Colors")).toBeInTheDocument();
-    expect(screen.getByText("Sizes")).toBeInTheDocument();
-    expect(screen.getByText("Circular")).toBeInTheDocument();
+  it("renders every progress variant section", () => {
+    renderPage();
+
+    for (const heading of [
+      "Linear bars",
+      "Sizes & label inside",
+      "Striped & indeterminate",
+      "Circular rings",
+      "Stacked segments",
+      "Steps",
+      "Skeleton loaders",
+    ]) {
+      expect(screen.getByText(heading)).toBeInTheDocument();
+    }
+  });
+
+  it("renders the stacked segment legend", () => {
+    renderPage();
+
+    expect(screen.getByText("Documents")).toBeInTheDocument();
+    expect(screen.getByText("Free")).toBeInTheDocument();
   });
 });

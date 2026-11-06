@@ -112,7 +112,7 @@ function TableWithProgress() {
                 <Td className="font-medium text-sm-900 dark:text-sm-100">{p.name}</Td>
                 <Td>
                   <div className="flex items-center gap-3">
-                    <Progress value={p.progress} className="h-1.5" />
+                    <Progress value={p.progress} size="sm" />
                     <span className="w-9 text-right text-xs text-sm-400">{p.progress}%</span>
                   </div>
                 </Td>

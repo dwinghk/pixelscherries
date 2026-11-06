@@ -6,10 +6,12 @@ import {
   ClipboardList,
   Users,
   FolderKanban,
-  SquareKanban,
+  ListTodo,
+  CalendarDays,
   MessageSquare,
   Mail,
   UserCircle,
+  Info,
   Component,
   Lock,
   Hourglass,
@@ -27,11 +29,13 @@ const main = [
 ];
 const apps = [
   { to: "/apps/crm", icon: Users, label: "nav.crm" },
-  { to: "/apps/kanban", icon: SquareKanban, label: "nav.kanban" },
+  { to: "/apps/kanban", icon: ListTodo, label: "nav.issues" },
+  { to: "/apps/calendar", icon: CalendarDays, label: "nav.calendar" },
   { to: "/apps/projects", icon: FolderKanban, label: "nav.projects" },
   { to: "/apps/chat", icon: MessageSquare, label: "nav.chat" },
   { to: "/apps/email-templates", icon: Mail, label: "nav.email" },
   { to: "/apps/edit-profile", icon: UserCircle, label: "nav.editProfile" },
+  { to: "/apps/about", icon: Info, label: "nav.about" },
 ];
 const extras = [
   { to: "/auth/login", icon: Lock, label: "nav.auth" },

@@ -19,6 +19,7 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "@/components/
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DataTable, type Column } from "@/components/ui/data-table";
+import { DatePicker } from "@/components/ui/date-picker";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FileDropzone } from "@/components/ui/file-dropzone";
 import { KpiStatCard } from "@/components/ui/kpi-stat-card";
@@ -75,19 +76,22 @@ function ConfirmDialogDemo() {
 const descriptions: Record<string, string> = {
   alerts: "Contextual feedback messages.",
   avatar: "User avatars with initials fallback.",
-  badge: "Small labels for status and context.",
+  badge: "Status labels and notification bubbles.",
   breadcrumb: "Navigation trail of parent pages.",
   buttons: "Actions and buttons in all variants.",
   cards: "Containers for content and data.",
   "checkbox-radio": "Selection controls.",
   "confirm-dialog": "Confirm destructive or important actions.",
   "data-table": "Sortable, paginated tables.",
+  "date-picker": "Pick a single date from a calendar popover.",
   dialog: "Centered modal overlay.",
   drawer: "Side panel that slides in from the right.",
   "dropdown-menu": "Menu triggered by a click.",
   "empty-state": "Friendly placeholder for empty data.",
   "file-dropzone": "Drag-and-drop file upload.",
   inputs: "Text inputs, textarea and select.",
+  issues: "Jira-style issue cards, columns and inline add.",
+  "text-editor": "Rich-text editor with a formatting toolbar.",
   "kpi-card": "Metric card with trend indicator.",
   pagination: "Page navigation controls.",
   progress: "Progress bar indicator.",
@@ -105,8 +109,8 @@ const demos: Record<string, ReactNode> = {
   alerts: (
     <div className="flex flex-col gap-3">
       <Alert variant="info">This is an informational alert.</Alert>
-      <Alert variant="success">Your changes have been saved.</Alert>
-      <Alert variant="warning">Please review before proceeding.</Alert>
+      <Alert variant="success" appearance="solid">Your changes have been saved.</Alert>
+      <Alert variant="warning" appearance="outline">Please review before proceeding.</Alert>
       <Alert variant="danger">An error occurred while processing.</Alert>
     </div>
   ),
@@ -118,13 +122,33 @@ const demos: Record<string, ReactNode> = {
     </div>
   ),
   badge: (
-    <div className="flex flex-wrap gap-2">
-      <Badge>Neutral</Badge>
-      <Badge variant="brand">Brand</Badge>
-      <Badge variant="success">Success</Badge>
-      <Badge variant="warning">Warning</Badge>
-      <Badge variant="danger">Danger</Badge>
-      <Badge variant="info">Info</Badge>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2">
+        <Badge>Neutral</Badge>
+        <Badge variant="brand">Brand</Badge>
+        <Badge variant="success">Success</Badge>
+        <Badge variant="warning">Warning</Badge>
+        <Badge variant="danger">Danger</Badge>
+        <Badge variant="info">Info</Badge>
+      </div>
+      <div className="flex flex-wrap items-center gap-6">
+        <Badge content={9}>
+          <Avatar name="Melissa Smith" size="sm" />
+        </Badge>
+        <Badge content={150}>
+          <Avatar name="Jason Momoa" size="sm" />
+        </Badge>
+        <Badge dot>
+          <Avatar name="Kamala Hars" size="sm" />
+        </Badge>
+        <Badge content="New">
+          <Bell className="h-5 w-5" />
+        </Badge>
+        <Badge variant="brand" content={9}>
+          <Bell className="h-5 w-5" />
+        </Badge>
+        <Badge variant="info" content={5} />
+      </div>
     </div>
   ),
   breadcrumb: (
@@ -164,13 +188,16 @@ const demos: Record<string, ReactNode> = {
   ),
   "checkbox-radio": (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Checkbox defaultChecked />
+        <Checkbox defaultChecked color="success" />
+        <Checkbox checked="indeterminate" color="warning" />
+        <Checkbox disabled />
         <span className="text-sm text-sm-600">Checkbox</span>
       </div>
       <RadioGroup defaultValue="a">
         <div className="flex items-center gap-2">
-          <RadioGroupItem value="a" id="ra" />
+          <RadioGroupItem value="a" id="ra" color="info" />
           <label htmlFor="ra" className="text-sm text-sm-600">Option A</label>
         </div>
         <div className="flex items-center gap-2">
@@ -179,13 +206,15 @@ const demos: Record<string, ReactNode> = {
         </div>
       </RadioGroup>
       <div className="flex items-center gap-3">
-        <Switch />
+        <Switch defaultChecked />
+        <Switch size="lg" color="danger" />
         <span className="text-sm text-sm-600">Switch</span>
       </div>
     </div>
   ),
   "confirm-dialog": <ConfirmDialogDemo />,
   "data-table": <DataTable columns={tableColumns} rows={tableRows} rowKey={(r) => r.id} />,
+  "date-picker": <DatePicker value={new Date(2026, 9, 15)} onChange={() => {}} className="max-w-xs" />,
   dialog: (
     <Dialog>
       <DialogTrigger asChild>
@@ -254,8 +283,9 @@ const demos: Record<string, ReactNode> = {
   progress: (
     <div className="flex w-full max-w-md flex-col gap-3">
       <Progress value={25} />
-      <Progress value={60} />
-      <Progress value={90} />
+      <Progress value={60} color="success" showLabel />
+      <Progress value={90} color="warning" striped showLabel />
+      <Progress indeterminate aria-label="Loading" />
     </div>
   ),
   skeleton: (

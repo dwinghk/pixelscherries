@@ -97,7 +97,7 @@ function TeamMembers() {
                 <span className="text-xs text-sm-400">{m.progress}%</span>
               </div>
               <p className="truncate text-xs text-sm-400">{m.role}</p>
-              <Progress value={m.progress} className="mt-1.5 h-1.5" />
+              <Progress value={m.progress} size="sm" className="mt-1.5" />
             </div>
           </div>
         ))}
@@ -146,7 +146,7 @@ const columns: Column<ProjectSummary>[] = [
     sortValue: (r) => r.progress,
     render: (r) => (
       <div className="flex min-w-32 items-center gap-2">
-        <Progress value={r.progress} className="h-1.5" />
+        <Progress value={r.progress} size="sm" />
         <span className="w-9 text-right text-xs text-sm-400">{r.progress}%</span>
       </div>
     ),

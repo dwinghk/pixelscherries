@@ -8,6 +8,8 @@ const CrmPage = lazy(() => import("@/features/crm/CrmPage"));
 const ChatPage = lazy(() => import("@/features/chat/ChatPage"));
 const KanbanPage = lazy(() => import("@/features/kanban/KanbanPage"));
 const EditProfilePage = lazy(() => import("@/features/profile/EditProfilePage"));
+const AboutPage = lazy(() => import("@/features/about/AboutPage"));
+const CalendarPage = lazy(() => import("@/features/calendar/CalendarPage"));
 const ShowcasePage = lazy(() => import("@/features/showcase/ShowcasePage"));
 const ShowcaseComponentPage = lazy(() => import("@/features/showcase/ShowcaseComponentPage"));
 const FormLayoutsPage = lazy(() => import("@/features/showcase/FormLayoutsPage"));
@@ -18,6 +20,10 @@ const ImagesPage = lazy(() => import("@/features/showcase/ImagesPage"));
 const PaginationPage = lazy(() => import("@/features/showcase/PaginationPage"));
 const SpinnersPage = lazy(() => import("@/features/showcase/SpinnersPage"));
 const ProgressPage = lazy(() => import("@/features/showcase/ProgressPage"));
+const CheckboxRadioPage = lazy(() => import("@/features/showcase/CheckboxRadioPage"));
+const AlertsPage = lazy(() => import("@/features/showcase/AlertsPage"));
+const DatePickerPage = lazy(() => import("@/features/showcase/DatePickerPage"));
+const TextEditorPage = lazy(() => import("@/features/showcase/TextEditorPage"));
 const BasicTablesPage = lazy(() => import("@/features/showcase/BasicTablesPage"));
 const DataTablesPage = lazy(() => import("@/features/showcase/DataTablesPage"));
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
@@ -37,6 +43,8 @@ export function AppRoutes() {
         <Route path="apps/chat" element={<ChatPage />} />
         <Route path="apps/kanban" element={<KanbanPage />} />
         <Route path="apps/edit-profile" element={<EditProfilePage />} />
+        <Route path="apps/about" element={<AboutPage />} />
+        <Route path="apps/calendar" element={<CalendarPage />} />
         <Route path="ui/components" element={<ShowcasePage />} />
         <Route path="ui/components/form-layouts" element={<FormLayoutsPage />} />
         <Route path="ui/components/cards" element={<CardsPage />} />
@@ -47,6 +55,11 @@ export function AppRoutes() {
         <Route path="ui/components/spinner" element={<SpinnersPage />} />
         <Route path="ui/components/basic-tables" element={<BasicTablesPage />} />
         <Route path="ui/components/progress" element={<ProgressPage />} />
+        <Route path="ui/components/checkbox-radio" element={<CheckboxRadioPage />} />
+        <Route path="ui/components/alerts" element={<AlertsPage />} />
+        <Route path="ui/components/date-picker" element={<DatePickerPage />} />
+        <Route path="ui/components/issues" element={<KanbanPage />} />
+        <Route path="ui/components/text-editor" element={<TextEditorPage />} />
         <Route path="ui/components/data-table" element={<DataTablesPage />} />
         <Route path="ui/components/:id" element={<ShowcaseComponentPage />} />
       </Route>
