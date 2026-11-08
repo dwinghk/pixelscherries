@@ -11,11 +11,11 @@ export default function ErrorPage({ code: codeProp }: { code?: number }) {
   const code = String(codeProp ?? params.code ?? "404");
   const t = texts[code] ?? texts["404"];
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 pt-[calc(1.5rem_+_env(safe-area-inset-top))] pb-[calc(1.5rem_+_env(safe-area-inset-bottom))] text-center">
       <span className="bg-brand bg-clip-text text-6xl font-black text-transparent">{code}</span>
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="max-w-md text-sm text-sm-400">{t.desc}</p>
-      <a href="/" className="mt-2 text-sm font-medium text-[var(--acc-1)]">Back to dashboard</a>
+      <p className="max-w-md text-sm text-subtle-foreground">{t.desc}</p>
+      <a href="/" className="mt-2 text-sm font-medium text-primary-text">Back to dashboard</a>
     </div>
   );
 }

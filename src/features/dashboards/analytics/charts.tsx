@@ -1,33 +1,35 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useDirection } from "@/contexts/DirectionContext";
 import { deviceShare, trafficSeries } from "./data";
 
 export function TrafficAreaChart() {
+  const rtl = useDirection() === "rtl";
   return (
     <ResponsiveContainer width="100%" height={280}>
       <AreaChart data={trafficSeries}>
         <defs>
           <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--acc-1)" stopOpacity={0.5} />
-            <stop offset="100%" stopColor="var(--acc-1)" stopOpacity={0} />
+            <stop offset="0%" stopColor="var(--color-chart-1)" stopOpacity={0.5} />
+            <stop offset="100%" stopColor="var(--color-chart-1)" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--sm-200)" />
-        <XAxis dataKey="day" stroke="var(--sm-400)" fontSize={12} />
-        <YAxis stroke="var(--sm-400)" fontSize={12} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+        <XAxis dataKey="day" stroke="var(--color-muted-foreground)" fontSize={12} reversed={rtl} />
+        <YAxis stroke="var(--color-muted-foreground)" fontSize={12} orientation={rtl ? "right" : "left"} />
         <Tooltip />
-        <Area type="monotone" dataKey="visits" stroke="var(--acc-1)" fill="url(#vg)" />
+        <Area type="monotone" isAnimationActive={false} dataKey="visits" stroke="var(--color-chart-1)" fill="url(#vg)" />
       </AreaChart>
     </ResponsiveContainer>
   );
 }
 
-const COLORS = ["var(--acc-1)", "#3b82f6", "#94a3b8"];
+const COLORS = ["var(--color-chart-1)", "var(--color-chart-3)", "var(--color-muted-foreground)"];
 
 export function DeviceDonut() {
   return (
     <ResponsiveContainer width="100%" height={280}>
       <PieChart>
-        <Pie data={deviceShare} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
+        <Pie isAnimationActive={false} data={deviceShare} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}>
           {deviceShare.map((_, i) => <Cell key={i} fill={COLORS[i]} />)}
         </Pie>
         <Tooltip />
@@ -37,14 +39,15 @@ export function DeviceDonut() {
 }
 
 export function SessionsBar() {
+  const rtl = useDirection() === "rtl";
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={trafficSeries}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--sm-200)" />
-        <XAxis dataKey="day" stroke="var(--sm-400)" fontSize={12} />
-        <YAxis stroke="var(--sm-400)" fontSize={12} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
+        <XAxis dataKey="day" stroke="var(--color-muted-foreground)" fontSize={12} reversed={rtl} />
+        <YAxis stroke="var(--color-muted-foreground)" fontSize={12} orientation={rtl ? "right" : "left"} />
         <Tooltip />
-        <Bar dataKey="sessions" fill="var(--acc-2)" radius={[4, 4, 0, 0]} />
+        <Bar isAnimationActive={false} dataKey="sessions" fill="var(--color-chart-2)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

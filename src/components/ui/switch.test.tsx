@@ -6,14 +6,14 @@ describe("Switch", () => {
   it("fills with the brand colour when on", () => {
     render(<Switch defaultChecked aria-label="Toggle" />);
 
-    expect(screen.getByRole("switch").className).toContain("data-[state=checked]:bg-[var(--acc-1)]");
+    expect(screen.getByRole("switch").className).toContain("data-[state=checked]:bg-primary");
   });
 
   it("supports a named colour and size", () => {
     render(<Switch color="danger" size="lg" aria-label="Toggle" />);
 
     const sw = screen.getByRole("switch");
-    expect(sw.className).toContain("data-[state=checked]:bg-red-500");
+    expect(sw.className).toContain("data-[state=checked]:bg-danger");
     expect(sw.className).toContain("h-7 w-12");
   });
 

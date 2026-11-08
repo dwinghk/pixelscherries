@@ -1,12 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { DirectionProvider } from "@radix-ui/react-direction";
+import { DirectionContext, type Direction } from "./DirectionContext";
 import { storage } from "@/lib/storage";
 
 type Locale = "en" | "zh";
 
 interface LocaleContextValue {
   locale: Locale;
+  direction: Direction;
   setLocale: (l: Locale) => void;
+  setDirection: (d: Direction) => void;
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -14,6 +18,9 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const [locale, setLocaleState] = useState<Locale>(() => storage.get<Locale>("locale-v2") ?? "en");
+  const [direction, setDirectionState] = useState<Direction>(
+    () => storage.get<Direction>("direction") ?? "ltr"
+  );
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -21,10 +28,26 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     storage.set("locale-v2", locale);
   }, [locale, i18n]);
 
-  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  useLayoutEffect(() => {
+    document.documentElement.dir = direction;
+    storage.set("direction", direction);
+  }, [direction]);
 
-  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
-  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+  const setLocale = useCallback((l: Locale) => setLocaleState(l), []);
+  const setDirection = useCallback((d: Direction) => setDirectionState(d), []);
+
+  const value = useMemo(
+    () => ({ locale, direction, setLocale, setDirection }),
+    [locale, direction, setLocale, setDirection]
+  );
+
+  return (
+    <LocaleContext.Provider value={value}>
+      <DirectionContext.Provider value={direction}>
+        <DirectionProvider dir={direction}>{children}</DirectionProvider>
+      </DirectionContext.Provider>
+    </LocaleContext.Provider>
+  );
 }
 
 export function useLocale(): LocaleContextValue {

@@ -47,9 +47,22 @@ describe("AboutPage", () => {
 
     const name = screen.getByLabelText("Full Name");
     await user.type(name, "Ada Lovelace");
+    await user.type(screen.getByLabelText("Email"), "ada@example.com");
+    await user.type(screen.getByLabelText("Message"), "Hello there");
     await user.click(screen.getByRole("button", { name: "Send Message" }));
 
     expect(screen.getByText("Thanks! We'll be in touch shortly.")).toBeInTheDocument();
     expect(name).toHaveValue("");
+  });
+
+  it("shows validation errors", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(screen.getByRole("button", { name: "Send Message" }));
+
+    expect(screen.getByText("Name is required")).toBeInTheDocument();
+    expect(screen.getByText("Enter a valid email")).toBeInTheDocument();
+    expect(screen.getByText("Message is required")).toBeInTheDocument();
   });
 });

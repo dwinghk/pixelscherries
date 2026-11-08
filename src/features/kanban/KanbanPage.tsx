@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
+  DragOverlay,
+  MeasuringStrategy,
   PointerSensor,
   closestCorners,
   useSensor,
   useSensors,
   useDroppable,
   type DragEndEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -50,15 +53,15 @@ import {
 } from "./data";
 
 const typeIcon: Record<IssueType, { icon: typeof Bug; className: string }> = {
-  bug: { icon: Bug, className: "text-red-500" },
-  task: { icon: SquareCheckBig, className: "text-sky-500" },
-  story: { icon: Bookmark, className: "text-green-500" },
+  bug: { icon: Bug, className: "text-danger-foreground" },
+  task: { icon: SquareCheckBig, className: "text-info-foreground" },
+  story: { icon: Bookmark, className: "text-success-foreground" },
 };
 
 const priorityIcon: Record<IssuePriority, { icon: typeof Equal; className: string; label: string }> = {
-  high: { icon: ArrowUp, className: "text-red-500", label: "High priority" },
-  medium: { icon: Equal, className: "text-amber-500", label: "Medium priority" },
-  low: { icon: ArrowDown, className: "text-sky-500", label: "Low priority" },
+  high: { icon: ArrowUp, className: "text-danger-foreground", label: "High priority" },
+  medium: { icon: Equal, className: "text-warning-foreground", label: "Medium priority" },
+  low: { icon: ArrowDown, className: "text-info-foreground", label: "Low priority" },
 };
 
 const priorityText: Record<IssuePriority, string> = { high: "High", medium: "Medium", low: "Low" };
@@ -84,67 +87,70 @@ type ActivityTab = (typeof activityTabs)[number]["id"];
 function AssigneeAvatar({ name }: { name: string }) {
   if (name) return <Avatar name={name} size="sm" />;
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sm-100 text-sm-400 dark:bg-sm-800">
-      <UserRound className="h-4 w-4" />
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-subtle-foreground">
+      <UserRound className="size-4" />
     </span>
   );
 }
 
 function statusForColumn(columnId: ColumnId) {
-  if (columnId === "done") return { icon: Check, className: "text-green-600", label: "Done" };
-  if (columnId === "todo") return { icon: Circle, className: "text-sm-400", label: "To do" };
-  return { icon: Equal, className: "text-amber-500", label: "In progress" };
+  if (columnId === "done") return { icon: Check, className: "text-success-foreground", label: "Done" };
+  if (columnId === "todo") return { icon: Circle, className: "text-subtle-foreground", label: "To do" };
+  return { icon: Equal, className: "text-warning-foreground", label: "In progress" };
 }
 
-function IssueCard({
+function columnFor(columns: ColumnData[], id: string) {
+  return columns.find((column) => column.id === id || column.issues.some((issue) => issue.id === id));
+}
+
+function IssueCardFace({
   issue,
   columnId,
-  active,
   onEdit,
+  preview = false,
 }: {
   issue: Issue;
   columnId: ColumnId;
-  active: boolean;
-  onEdit: (issue: Issue) => void;
+  onEdit?: (issue: Issue) => void;
+  preview?: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: issue.id });
-  const style = { transform: CSS.Transform.toString(transform), transition };
   const Type = typeIcon[issue.type];
   const Priority = priorityIcon[issue.priority];
   const Status = statusForColumn(columnId);
 
   return (
     <div
-      ref={setNodeRef}
-      style={style}
-      {...attributes}
-      {...listeners}
       className={cn(
-        "group relative cursor-grab rounded-xl border border-sm-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-card dark:border-sm-700 dark:bg-sm-900",
-        isDragging && "opacity-60",
-        active && "ring-2 ring-[var(--acc-1)]"
+        "group relative rounded-xl border border-border bg-surface p-4 transition-shadow",
+        preview
+          ? "cursor-grabbing shadow-card-lg ring-2 ring-primary"
+          : "cursor-grab shadow-sm hover:shadow-card"
       )}
     >
-      <button
-        type="button"
-        aria-label="Edit issue"
-        title="Edit issue"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          onEdit(issue);
-        }}
-        className="absolute right-2 top-2 rounded-md p-1 text-sm-400 opacity-0 transition-opacity hover:bg-sm-100 hover:text-sm-600 focus-visible:opacity-100 group-hover:opacity-100 dark:hover:bg-sm-800 dark:hover:text-sm-200"
-      >
-        <Pencil className="h-4 w-4" />
-      </button>
-      <p className="line-clamp-2 pr-8 text-sm font-medium text-sm-900 dark:text-sm-100">{issue.title}</p>
+      {!preview && (
+        <button
+          type="button"
+          aria-label="Edit issue"
+          title="Edit issue"
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit?.(issue);
+          }}
+          className="absolute end-2 top-2 rounded-md p-1 text-subtle-foreground opacity-100 transition-opacity hover:bg-surface-muted hover:text-muted-foreground focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+        >
+          <Pencil className="size-4" />
+        </button>
+      )}
+      <p className={cn("line-clamp-2 text-sm font-medium text-foreground", !preview && "pe-8")}>
+        {issue.title}
+      </p>
       <div className="mt-3 flex items-center gap-2">
-        <Type.icon className={cn("h-4 w-4 shrink-0", Type.className)} aria-label={issue.type} />
-        <span className="text-xs font-medium text-sm-500 dark:text-sm-400">{issue.key}</span>
-        <div className="ml-auto flex items-center gap-2">
-          <Status.icon className={cn("h-4 w-4", Status.className)} aria-label={Status.label} />
-          <Priority.icon className={cn("h-4 w-4", Priority.className)} aria-label={Priority.label} />
+        <Type.icon className={cn("size-4 shrink-0", Type.className)} aria-label={issue.type} />
+        <span className="text-xs font-medium text-muted-foreground">{issue.key}</span>
+        <div className="ms-auto flex items-center gap-2">
+          <Status.icon className={cn("size-4", Status.className)} aria-label={Status.label} />
+          <Priority.icon className={cn("size-4", Priority.className)} aria-label={Priority.label} />
           <AssigneeAvatar name={issue.owner} />
         </div>
       </div>
@@ -152,14 +158,33 @@ function IssueCard({
   );
 }
 
+function IssueCard({ issue, columnId, onEdit }: { issue: Issue; columnId: ColumnId; onEdit: (issue: Issue) => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: issue.id });
+  const style = { transform: CSS.Transform.toString(transform), transition };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={cn("outline-none", isDragging && "opacity-0")}
+    >
+      <IssueCardFace issue={issue} columnId={columnId} onEdit={onEdit} />
+    </div>
+  );
+}
+
+function IssueCardPreview({ issue, columnId }: { issue: Issue; columnId: ColumnId }) {
+  return <IssueCardFace issue={issue} columnId={columnId} preview />;
+}
+
 function Column({
   column,
-  activeId,
   onAdd,
   onEdit,
 }: {
   column: ColumnData;
-  activeId: string | null;
   onAdd: (columnId: ColumnId, title: string) => void;
   onEdit: (issue: Issue) => void;
 }) {
@@ -185,36 +210,30 @@ function Column({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex w-80 shrink-0 flex-col rounded-2xl border border-sm-200 bg-sm-50 p-3 dark:border-sm-800 dark:bg-sm-900/60",
-        isOver && "ring-2 ring-[var(--acc-1)]"
+        "flex w-80 shrink-0 flex-col rounded-2xl border border-border bg-surface-subtle p-3",
+        isOver && "ring-2 ring-primary"
       )}
     >
       <div className="flex items-center justify-between px-1 pb-3">
-        <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">
-          {column.title} <span className="ml-1 text-sm-400">{column.issues.length}</span>
+        <h3 className="text-sm font-semibold text-foreground">
+          {column.title} <span className="ms-1 text-subtle-foreground">{column.issues.length}</span>
         </h3>
-        <span className="flex items-center gap-1 text-sm-400" aria-hidden="true">
-          <ChevronsUpDown className="h-4 w-4" />
-          <MoreHorizontal className="h-4 w-4" />
+        <span className="flex items-center gap-1 text-subtle-foreground" aria-hidden="true">
+          <ChevronsUpDown className="size-4" />
+          <MoreHorizontal className="size-4" />
         </span>
       </div>
 
       <SortableContext items={column.issues.map((issue) => issue.id)} strategy={verticalListSortingStrategy}>
         <div className="flex flex-1 flex-col gap-3">
           {column.issues.map((issue) => (
-            <IssueCard
-              key={issue.id}
-              issue={issue}
-              columnId={column.id}
-              active={activeId === issue.id}
-              onEdit={onEdit}
-            />
+            <IssueCard key={issue.id} issue={issue} columnId={column.id} onEdit={onEdit} />
           ))}
 
           {adding && (
             <form
               onSubmit={submit}
-              className="rounded-xl border border-sm-200 bg-white p-2 dark:border-sm-700 dark:bg-sm-900"
+              className="rounded-xl border border-border bg-surface p-2"
             >
               <input
                 autoFocus
@@ -225,7 +244,7 @@ function Column({
                 }}
                 placeholder="Issue title"
                 aria-label="Issue title"
-                className="w-full bg-transparent px-1 py-1 text-sm text-sm-900 outline-none placeholder:text-sm-400 dark:text-sm-100"
+                className="w-full bg-transparent px-1 py-1 text-sm text-foreground outline-none placeholder:text-subtle-foreground"
               />
             </form>
           )}
@@ -235,9 +254,9 @@ function Column({
               type="button"
               onClick={() => setAdding(true)}
               aria-label="Add card"
-              className="flex h-24 items-center justify-center rounded-xl border border-dashed border-sm-300 text-sm-400 transition-colors hover:bg-sm-100 dark:border-sm-700 dark:hover:bg-sm-800"
+              className="flex h-24 items-center justify-center rounded-xl border border-dashed border-border-strong text-subtle-foreground transition-colors hover:bg-surface-muted"
             >
-              <Plus className="h-5 w-5" />
+              <Plus className="size-5" />
             </button>
           )}
         </div>
@@ -245,7 +264,7 @@ function Column({
 
       {!adding && column.issues.length > 0 && (
         <Button variant="outline" className="mt-3 w-full" onClick={() => setAdding(true)}>
-          <Plus className="h-4 w-4" /> Add card
+          <Plus className="size-4" /> Add card
         </Button>
       )}
     </div>
@@ -255,6 +274,8 @@ function Column({
 export default function KanbanPage() {
   const [columns, setColumns] = useState<ColumnData[]>(initialColumns);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeWidth, setActiveWidth] = useState<number | null>(null);
+  const dragStartColumns = useRef<ColumnData[] | null>(null);
   const [nextKey, setNextKey] = useState(101);
   const [editing, setEditing] = useState<Issue | null>(null);
   const [title, setTitle] = useState("");
@@ -284,15 +305,45 @@ export default function KanbanPage() {
   }, [assigneeOpen]);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
+  function finishDrag() {
+    setActiveId(null);
+    setActiveWidth(null);
+    dragStartColumns.current = null;
+  }
+
   function onDragStart(event: DragStartEvent) {
     setActiveId(String(event.active.id));
+    setActiveWidth(event.active.rect.current.initial?.width ?? null);
+    dragStartColumns.current = columns;
+  }
+
+  function onDragOver(event: DragOverEvent) {
+    const { active, over } = event;
+    if (!over) return;
+    const activeKey = String(active.id);
+    const overKey = String(over.id);
+    setColumns((prev) => {
+      const source = columnFor(prev, activeKey);
+      const dest = columnFor(prev, overKey);
+      if (!source || !dest || source.id === dest.id) return prev;
+      return moveIssue(prev, activeKey, overKey);
+    });
   }
 
   function onDragEnd(event: DragEndEvent) {
     const { active, over } = event;
-    setActiveId(null);
-    if (!over) return;
+    if (!over) {
+      if (dragStartColumns.current) setColumns(dragStartColumns.current);
+      finishDrag();
+      return;
+    }
     setColumns((prev) => moveIssue(prev, String(active.id), String(over.id)));
+    finishDrag();
+  }
+
+  function onDragCancel() {
+    if (dragStartColumns.current) setColumns(dragStartColumns.current);
+    finishDrag();
   }
 
   function addIssue(columnId: ColumnId, title: string) {
@@ -380,25 +431,46 @@ export default function KanbanPage() {
   const StatusIcon = editingStatus.icon;
   const TypeIcon = editing ? typeIcon[editing.type].icon : null;
   const PriorityIcon = editing ? priorityIcon[editing.priority].icon : null;
+  const activeIssue = activeId
+    ? columns.flatMap((column) => column.issues).find((issue) => issue.id === activeId) ?? null
+    : null;
+  const activeColumnId = activeId
+    ? columns.find((column) => column.issues.some((issue) => issue.id === activeId))?.id
+    : undefined;
 
   return (
     <div>
       <PageHeader title="Issues" description="A Jira-style board for tracking bugs, tasks and stories" />
 
-      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
+      >
         <div className="flex gap-4 overflow-x-auto pb-4">
           {columns.map((column) => (
-            <Column key={column.id} column={column} activeId={activeId} onAdd={addIssue} onEdit={openEdit} />
+            <Column key={column.id} column={column} onAdd={addIssue} onEdit={openEdit} />
           ))}
         </div>
+        <DragOverlay dropAnimation={{ duration: 220, easing: "cubic-bezier(0.18, 0.67, 0.6, 1)" }}>
+          {activeIssue && activeColumnId ? (
+            <div className="w-[18.5rem]" style={{ width: activeWidth ?? undefined }}>
+              <IssueCardPreview issue={activeIssue} columnId={activeColumnId} />
+            </div>
+          ) : null}
+        </DragOverlay>
       </DndContext>
 
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[85vh] max-w-4xl overflow-y-auto">
-          <DialogTitle className="flex items-center gap-2 text-sm font-medium text-sm-500 dark:text-sm-400">
-            {TypeIcon && <TypeIcon className={cn("h-4 w-4", editing && typeIcon[editing.type].className)} />}
+        <DialogContent className="max-h-[85dvh] max-w-4xl overflow-y-auto">
+          <DialogTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            {TypeIcon && <TypeIcon className={cn("size-4", editing && typeIcon[editing.type].className)} />}
             {editing?.key}
-            <span className="text-sm-300 dark:text-sm-600">/</span>
+            <span className="text-subtle-foreground">/</span>
             <span className="capitalize">{editing && typeText[editing.type]}</span>
           </DialogTitle>
           <DialogDescription className="sr-only">View and edit issue details.</DialogDescription>
@@ -409,7 +481,7 @@ export default function KanbanPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="issue-title"
-                    className="text-xs font-medium uppercase tracking-wide text-sm-500 dark:text-sm-400"
+                    className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
                   >
                     Title
                   </label>
@@ -423,7 +495,7 @@ export default function KanbanPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-medium uppercase tracking-wide text-sm-500 dark:text-sm-400">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Description
                   </span>
                   <RichTextEditor
@@ -434,30 +506,30 @@ export default function KanbanPage() {
                   />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium uppercase tracking-wide text-sm-500 dark:text-sm-400">
+                  <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     Attachments
                   </span>
                   {attachments.map((file) => (
                     <div
                       key={file.id}
-                      className="flex items-center gap-2 rounded-lg border border-sm-200 px-3 py-2 text-sm dark:border-sm-700"
+                      className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm"
                     >
-                      <Paperclip className="h-4 w-4 shrink-0 text-sm-400" />
-                      <span className="min-w-0 flex-1 truncate text-sm-700 dark:text-sm-200">{file.name}</span>
-                      <span className="shrink-0 text-xs text-sm-400">{formatSize(file.size)}</span>
+                      <Paperclip className="size-4 shrink-0 text-subtle-foreground" />
+                      <span className="min-w-0 flex-1 truncate text-foreground">{file.name}</span>
+                      <span className="shrink-0 text-xs text-subtle-foreground">{formatSize(file.size)}</span>
                       <button
                         type="button"
                         aria-label={`Remove ${file.name}`}
                         onClick={() => removeAttachment(file.id)}
-                        className="rounded p-1 text-sm-400 hover:bg-sm-100 hover:text-sm-600 dark:hover:bg-sm-800 dark:hover:text-sm-200"
+                        className="rounded p-1 text-subtle-foreground hover:bg-surface-muted hover:text-muted-foreground"
                       >
-                        <X className="h-4 w-4" />
+                        <X className="size-4" />
                       </button>
                     </div>
                   ))}
-                  <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-sm-300 px-4 py-6 dark:border-sm-700">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500 text-white">
-                      <Paperclip className="h-4 w-4" />
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-strong px-4 py-6">
+                    <span className="flex size-9 items-center justify-center rounded-full bg-info text-info-contrast">
+                      <Paperclip className="size-4" />
                     </span>
                     <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
                       Add attachment
@@ -474,11 +546,11 @@ export default function KanbanPage() {
                 </div>
 
                 <section className="flex flex-col gap-3">
-                  <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">Activity</h3>
+                  <h3 className="text-sm font-semibold text-foreground">Activity</h3>
                   <div
                     role="tablist"
                     aria-label="Activity filters"
-                    className="flex w-fit flex-wrap items-center gap-1 rounded-md border border-sm-200 p-0.5 dark:border-sm-700"
+                    className="flex w-fit flex-wrap items-center gap-1 rounded-md border border-border p-0.5"
                   >
                     {activityTabs.map((tab) => (
                       <button
@@ -490,8 +562,8 @@ export default function KanbanPage() {
                         className={cn(
                           "rounded px-3 py-1 text-xs font-medium transition-colors",
                           activityTab === tab.id
-                            ? "bg-primary-soft text-[color:var(--acc-2)]"
-                            : "text-sm-500 hover:bg-sm-100 dark:text-sm-400 dark:hover:bg-sm-800"
+                            ? "bg-primary-soft text-primary-text"
+                            : "text-muted-foreground hover:bg-surface-muted"
                         )}
                       >
                         {tab.label}
@@ -503,7 +575,7 @@ export default function KanbanPage() {
                     <>
                       <div className="flex gap-3">
                         <Avatar name="Alex Morgan" size="sm" />
-                        <div className="flex-1 rounded-lg border border-sm-200 bg-sm-50 p-3 dark:border-sm-700 dark:bg-sm-800/40">
+                        <div className="flex-1 rounded-lg border border-border bg-surface-subtle p-3">
                           <Input
                             value={commentText}
                             onChange={(event) => setCommentText(event.target.value)}
@@ -515,7 +587,7 @@ export default function KanbanPage() {
                             }}
                             placeholder="Add a comment…"
                             aria-label="Add a comment"
-                            className="h-8 border-0 bg-transparent px-0 focus:outline-none dark:bg-transparent"
+                            className="h-8 border-0 bg-transparent px-0 focus:outline-none"
                           />
                           <div className="mt-2 flex flex-wrap items-center gap-2">
                             {quickReplies.map((reply) => (
@@ -523,7 +595,7 @@ export default function KanbanPage() {
                                 key={reply}
                                 type="button"
                                 onClick={() => setCommentText(reply)}
-                                className="text-xs text-sm-500 hover:text-sm-900 dark:text-sm-400 dark:hover:text-sm-100"
+                                className="text-xs text-muted-foreground hover:text-foreground"
                               >
                                 {reply}
                               </button>
@@ -531,7 +603,7 @@ export default function KanbanPage() {
                             <Button
                               type="button"
                               size="sm"
-                              className="ml-auto"
+                              className="ms-auto"
                               disabled={!commentText.trim()}
                               onClick={addComment}
                             >
@@ -547,55 +619,55 @@ export default function KanbanPage() {
                             <Avatar name={comment.author} size="sm" />
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-baseline gap-2">
-                                <span className="text-sm font-semibold text-sm-900 dark:text-sm-100">
+                                <span className="text-sm font-semibold text-foreground">
                                   {comment.author}
                                 </span>
-                                <span className="text-xs text-sm-400">{comment.createdAt}</span>
+                                <span className="text-xs text-subtle-foreground">{comment.createdAt}</span>
                               </div>
-                              <p className="mt-1 text-sm text-sm-700 dark:text-sm-200">{comment.text}</p>
+                              <p className="mt-1 text-sm text-foreground">{comment.text}</p>
                             </div>
                           </div>
                         ))}
-                        {comments.length === 0 && <p className="text-sm text-sm-400">No comments yet.</p>}
+                        {comments.length === 0 && <p className="text-sm text-subtle-foreground">No comments yet.</p>}
                       </div>
                     </>
                   )}
 
-                  {activityTab === "history" && <p className="text-sm text-sm-400">No history yet.</p>}
-                  {activityTab === "worklog" && <p className="text-sm text-sm-400">No work logged yet.</p>}
+                  {activityTab === "history" && <p className="text-sm text-subtle-foreground">No history yet.</p>}
+                  {activityTab === "worklog" && <p className="text-sm text-subtle-foreground">No work logged yet.</p>}
                 </section>
               </div>
 
-              <aside className="h-fit rounded-lg border border-sm-200 p-4 dark:border-sm-700">
-                <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">Details</h3>
+              <aside className="h-fit rounded-lg border border-border p-4">
+                <h3 className="text-sm font-semibold text-foreground">Details</h3>
                 <dl className="mt-4 flex flex-col gap-3 text-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-sm-500 dark:text-sm-400">Status</dt>
-                    <dd className="flex items-center gap-1.5 font-medium text-sm-700 dark:text-sm-200">
-                      <StatusIcon className={cn("h-4 w-4", editingStatus.className)} />
+                    <dt className="text-muted-foreground">Status</dt>
+                    <dd className="flex items-center gap-1.5 font-medium text-foreground">
+                      <StatusIcon className={cn("size-4", editingStatus.className)} />
                       {editingStatus.label}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-sm-500 dark:text-sm-400">Priority</dt>
-                    <dd className="flex items-center gap-1.5 font-medium text-sm-700 dark:text-sm-200">
-                      {PriorityIcon && <PriorityIcon className={cn("h-4 w-4", priorityIcon[editing.priority].className)} />}
+                    <dt className="text-muted-foreground">Priority</dt>
+                    <dd className="flex items-center gap-1.5 font-medium text-foreground">
+                      {PriorityIcon && <PriorityIcon className={cn("size-4", priorityIcon[editing.priority].className)} />}
                       {priorityText[editing.priority]}
                     </dd>
                   </div>
                   <div className="flex min-w-0 items-center justify-between gap-2">
-                    <dt className="text-sm-500 dark:text-sm-400">Assignee</dt>
+                    <dt className="text-muted-foreground">Assignee</dt>
                     <dd className="relative min-w-0" data-assignee-picker>
-                      <div className="flex min-w-0 items-center gap-1 rounded-md border border-sm-200 pl-1 dark:border-sm-700">
+                      <div className="flex min-w-0 items-center gap-1 rounded-md border border-border ps-1">
                         <button
                           type="button"
                           aria-haspopup="listbox"
                           aria-expanded={assigneeOpen}
                           onClick={() => setAssigneeOpen((open) => !open)}
-                          className="flex min-w-0 items-center gap-1.5 py-1 pr-1 text-left"
+                          className="flex min-w-0 items-center gap-1.5 py-1 pe-1 text-start"
                         >
                           <AssigneeAvatar name={assignee} />
-                          <span className="max-w-28 truncate text-sm font-medium text-sm-700 dark:text-sm-200">
+                          <span className="max-w-28 truncate text-sm font-medium text-foreground">
                             {assignee || "Unassigned"}
                           </span>
                         </button>
@@ -604,9 +676,9 @@ export default function KanbanPage() {
                             type="button"
                             aria-label="Clear assignee"
                             onClick={() => selectAssignee("")}
-                            className="mr-1 rounded p-0.5 text-sm-400 hover:bg-sm-100 hover:text-sm-600 dark:hover:bg-sm-800 dark:hover:text-sm-200"
+                            className="me-1 rounded p-0.5 text-subtle-foreground hover:bg-surface-muted hover:text-muted-foreground"
                           >
-                            <X className="h-3.5 w-3.5" />
+                            <X className="size-3.5" />
                           </button>
                         )}
                       </div>
@@ -615,18 +687,18 @@ export default function KanbanPage() {
                         <div
                           role="listbox"
                           aria-label="Assignee"
-                          className="absolute right-0 z-20 mt-1 max-h-64 w-64 overflow-y-auto rounded-lg border border-sm-200 bg-white py-1 shadow-card-lg dark:border-sm-700 dark:bg-sm-900"
+                          className="absolute end-0 z-20 mt-1 max-size-64 overflow-y-auto rounded-lg border border-border bg-surface py-1 shadow-card-lg"
                         >
                           <button
                             type="button"
                             role="option"
                             aria-selected={assignee === "Alex Morgan"}
                             onClick={() => selectAssignee("Alex Morgan")}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-sm-100 dark:hover:bg-sm-800"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-muted"
                           >
                             <AssigneeAvatar name="Alex Morgan" />
-                            <span className="truncate text-sm-700 dark:text-sm-200">
-                              Alex Morgan <span className="text-sm-400">(Assign to me)</span>
+                            <span className="truncate text-foreground">
+                              Alex Morgan <span className="text-subtle-foreground">(Assign to me)</span>
                             </span>
                           </button>
                           <button
@@ -634,10 +706,10 @@ export default function KanbanPage() {
                             role="option"
                             aria-selected={!assignee}
                             onClick={() => selectAssignee("")}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-sm-100 dark:hover:bg-sm-800"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-muted"
                           >
                             <AssigneeAvatar name="" />
-                            <span className="text-sm-700 dark:text-sm-200">Unassigned</span>
+                            <span className="text-foreground">Unassigned</span>
                           </button>
                           {members.map((member) => (
                             <button
@@ -646,10 +718,10 @@ export default function KanbanPage() {
                               role="option"
                               aria-selected={assignee === member}
                               onClick={() => selectAssignee(member)}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-sm-100 dark:hover:bg-sm-800"
+                              className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-surface-muted"
                             >
                               <Avatar name={member} size="sm" />
-                              <span className="truncate text-sm-700 dark:text-sm-200">{member}</span>
+                              <span className="truncate text-foreground">{member}</span>
                             </button>
                           ))}
                         </div>
@@ -657,15 +729,15 @@ export default function KanbanPage() {
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-sm-500 dark:text-sm-400">Type</dt>
-                    <dd className="flex items-center gap-1.5 font-medium capitalize text-sm-700 dark:text-sm-200">
-                      {TypeIcon && <TypeIcon className={cn("h-4 w-4", typeIcon[editing.type].className)} />}
+                    <dt className="text-muted-foreground">Type</dt>
+                    <dd className="flex items-center gap-1.5 font-medium capitalize text-foreground">
+                      {TypeIcon && <TypeIcon className={cn("size-4", typeIcon[editing.type].className)} />}
                       {typeText[editing.type]}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-sm-500 dark:text-sm-400">Key</dt>
-                    <dd className="font-medium text-sm-700 dark:text-sm-200">{editing.key}</dd>
+                    <dt className="text-muted-foreground">Key</dt>
+                    <dd className="font-medium text-foreground">{editing.key}</dd>
                   </div>
                 </dl>
               </aside>

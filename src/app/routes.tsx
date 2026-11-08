@@ -4,6 +4,7 @@ import { AppLayout } from "./AppLayout";
 
 const AnalyticsPage = lazy(() => import("@/features/dashboards/analytics/AnalyticsPage"));
 const ProjectsPage = lazy(() => import("@/features/dashboards/projects/ProjectsPage"));
+const SalesPage = lazy(() => import("@/features/dashboards/sales/SalesPage"));
 const CrmPage = lazy(() => import("@/features/crm/CrmPage"));
 const ChatPage = lazy(() => import("@/features/chat/ChatPage"));
 const KanbanPage = lazy(() => import("@/features/kanban/KanbanPage"));
@@ -39,6 +40,7 @@ export function AppRoutes() {
       <Route path="/" element={<AppLayout />}>
         <Route path="dashboards/analytics" element={<AnalyticsPage />} />
         <Route path="dashboards/projects" element={<ProjectsPage />} />
+        <Route path="dashboards/sales" element={<SalesPage />} />
         <Route path="apps/crm" element={<CrmPage />} />
         <Route path="apps/chat" element={<ChatPage />} />
         <Route path="apps/kanban" element={<KanbanPage />} />

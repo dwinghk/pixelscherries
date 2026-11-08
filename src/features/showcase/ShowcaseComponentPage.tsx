@@ -23,9 +23,9 @@ export default function ShowcaseComponentPage() {
       <PageHeader title={entry.label} description={entry.description}>
         <Link
           to="/ui/components"
-          className="inline-flex items-center gap-1 text-sm font-medium text-[var(--acc-1)]"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary-text"
         >
-          <ChevronLeft className="h-4 w-4" /> All components
+          <ChevronLeft className="size-4 rtl:rotate-180" /> All components
         </Link>
       </PageHeader>
       <Card>

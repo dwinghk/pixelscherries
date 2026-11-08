@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { MockLocaleProvider } from "@/test/helpers";
+import { ToastProvider } from "@/components/ui/toast-provider";
 import ComingSoonPage from "./ComingSoonPage";
 
 describe("ComingSoonPage", () => {
@@ -9,7 +10,9 @@ describe("ComingSoonPage", () => {
     render(
       <ThemeProvider>
         <MockLocaleProvider>
-          <ComingSoonPage />
+          <ToastProvider>
+            <ComingSoonPage />
+          </ToastProvider>
         </MockLocaleProvider>
       </ThemeProvider>
     );

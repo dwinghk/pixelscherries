@@ -7,8 +7,8 @@ import { DatePicker, type DatePickerSize } from "@/components/ui/date-picker";
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
-      {description ? <p className="mt-0.5 mb-3 text-xs text-sm-400">{description}</p> : <div className="mb-3" />}
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      {description ? <p className="mt-0.5 mb-3 text-xs text-subtle-foreground">{description}</p> : <div className="mb-3" />}
       {children}
     </div>
   );
@@ -74,11 +74,11 @@ function AffixDemo() {
       value={date}
       onChange={setDate}
       inputPrefix={
-        <span className="rounded bg-sm-100 px-1.5 py-0.5 text-[10px] font-medium text-sm-500 dark:bg-sm-800 dark:text-sm-300">
+        <span className="rounded bg-surface-muted px-1.5 py-0.5 ui-micro font-medium text-muted-foreground">
           UTC
         </span>
       }
-      inputSuffix={<span className="text-xs text-sm-400">GMT</span>}
+      inputSuffix={<span className="text-xs text-subtle-foreground">GMT</span>}
       className="max-w-xs"
     />
   );
@@ -93,7 +93,7 @@ function LabeledDemo() {
   const [date, setDate] = useState<Date | null>(null);
   return (
     <div className="max-w-xs">
-      <label htmlFor="date-picker-label" className="mb-1.5 block text-xs font-medium text-sm-600 dark:text-sm-300">
+      <label htmlFor="date-picker-label" className="mb-1.5 block text-xs font-medium text-muted-foreground">
         Start date
       </label>
       <DatePicker id="date-picker-label" value={date} onChange={setDate} />

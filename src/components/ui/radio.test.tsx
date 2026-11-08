@@ -15,15 +15,15 @@ describe("RadioGroupItem", () => {
   it("fills with the brand colour when checked", () => {
     renderItem({});
 
-    expect(screen.getByRole("radio").className).toContain("data-[state=checked]:bg-[var(--acc-1)]");
+    expect(screen.getByRole("radio").className).toContain("data-[state=checked]:bg-primary");
   });
 
   it("supports a named colour and size", () => {
     renderItem({ color: "info", size: "lg" });
 
     const item = screen.getByRole("radio");
-    expect(item.className).toContain("data-[state=checked]:bg-sky-500");
-    expect(item.className).toContain("h-5 w-5");
+    expect(item.className).toContain("data-[state=checked]:bg-info");
+    expect(item.className).toContain("size-5");
   });
 
   it("is disabled when requested", () => {

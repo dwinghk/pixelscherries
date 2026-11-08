@@ -9,7 +9,7 @@ export default function AnalyticsPage() {
   return (
     <div>
       <PageHeader title={t("dashboards.title")} description="Realtime overview of your product" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <KpiStatCard label={t("dashboards.users")} value="12,480" delta="+8.2%" trend="up" />
         <KpiStatCard label={t("dashboards.sessions")} value="34,210" delta="+2.4%" trend="up" />
         <KpiStatCard label={t("dashboards.conversion")} value="3.9%" delta="-0.4%" trend="down" />

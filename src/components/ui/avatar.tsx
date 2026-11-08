@@ -7,13 +7,13 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   status?: "online" | "busy" | "away" | "offline";
 }
 
-const sizes = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-12 w-12 text-sm" };
+const sizes = { sm: "size-7 ui-micro", md: "size-9 text-xs", lg: "size-12 text-sm" };
 
 const statusColor: Record<NonNullable<AvatarProps["status"]>, string> = {
-  online: "bg-green-500",
-  busy: "bg-red-500",
-  away: "bg-amber-400",
-  offline: "bg-sm-400",
+  online: "bg-success",
+  busy: "bg-danger",
+  away: "bg-warning",
+  offline: "bg-subtle-foreground",
 };
 
 function initials(name: string): string {
@@ -26,7 +26,7 @@ export function Avatar({ name, size = "md", status, className, ...props }: Avata
     <div className={cn("relative inline-flex shrink-0", className)} title={name} {...props}>
       <div
         className={cn(
-          "inline-flex items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-2 font-semibold text-white",
+          "inline-flex items-center justify-center rounded-full bg-linear-to-br from-primary to-primary-2 font-semibold text-primary-foreground",
           sizes[size]
         )}
       >
@@ -35,7 +35,7 @@ export function Avatar({ name, size = "md", status, className, ...props }: Avata
       {status && (
         <span
           className={cn(
-            "absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-sm-900",
+            "absolute bottom-0 end-0 size-2.5 rounded-full ring-2 ring-surface",
             statusColor[status]
           )}
         />
@@ -55,16 +55,16 @@ export function AvatarGroup({
 }) {
   const shown = names.slice(0, max);
   const extra = names.length - shown.length;
-  const overflow = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-12 w-12 text-sm" }[size];
+  const overflow = { sm: "size-7 ui-micro", md: "size-9 text-xs", lg: "size-12 text-sm" }[size];
   return (
-    <div className="flex -space-x-2">
+    <div className="flex -space-x-2 rtl:space-x-reverse">
       {shown.map((n) => (
-        <Avatar key={n} name={n} size={size} className="ring-2 ring-white dark:ring-sm-900" />
+        <Avatar key={n} name={n} size={size} className="ring-2 ring-surface" />
       ))}
       {extra > 0 && (
         <div
           className={cn(
-            "inline-flex items-center justify-center rounded-full bg-sm-200 font-medium text-sm-600 ring-2 ring-white dark:bg-sm-800 dark:text-sm-300",
+            "inline-flex items-center justify-center rounded-full bg-border font-medium text-muted-foreground ring-2 ring-surface",
             overflow
           )}
         >

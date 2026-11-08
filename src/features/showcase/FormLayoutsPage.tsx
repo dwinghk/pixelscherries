@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-sm-600 dark:text-sm-300">{label}</label>
+      <label className="text-sm font-medium text-muted-foreground">{label}</label>
       {children}
     </div>
   );
@@ -45,15 +45,15 @@ function HorizontalForm() {
       <CardHeader><CardTitle>Horizontal Form</CardTitle></CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4">
-          <label className="text-sm font-medium text-sm-600 dark:text-sm-300">Full name</label>
+          <label className="text-sm font-medium text-muted-foreground">Full name</label>
           <div className="sm:col-span-3"><Input placeholder="John Doe" /></div>
         </div>
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4">
-          <label className="text-sm font-medium text-sm-600 dark:text-sm-300">Email</label>
+          <label className="text-sm font-medium text-muted-foreground">Email</label>
           <div className="sm:col-span-3"><Input placeholder="name@company.com" /></div>
         </div>
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4">
-          <label className="text-sm font-medium text-sm-600 dark:text-sm-300">Password</label>
+          <label className="text-sm font-medium text-muted-foreground">Password</label>
           <div className="sm:col-span-3"><Input type="password" placeholder="••••••••" /></div>
         </div>
         <div className="sm:col-start-2"><Button type="button">Submit</Button></div>
@@ -114,20 +114,20 @@ function IconForm() {
       <CardContent className="flex flex-col gap-4">
         <Field label="Username">
           <div className="relative">
-            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
-            <Input className="pl-9" placeholder="username" />
+            <User className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input className="ps-9" placeholder="username" />
           </div>
         </Field>
         <Field label="Email">
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
-            <Input className="pl-9" placeholder="name@company.com" />
+            <Mail className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input className="ps-9" placeholder="name@company.com" />
           </div>
         </Field>
         <Field label="Password">
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
-            <Input className="pl-9" type="password" placeholder="••••••••" />
+            <Lock className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input className="ps-9" type="password" placeholder="••••••••" />
           </div>
         </Field>
       </CardContent>
@@ -144,8 +144,8 @@ function CardFooterForm() {
           <Field label="Project name"><Input placeholder="New project" /></Field>
           <Field label="Search member"><Input placeholder="Type to search…" /></Field>
         </div>
-        <div className="mt-5 flex items-center justify-between gap-2 border-t border-sm-100 pt-4 dark:border-sm-800">
-          <span className="text-xs text-sm-400">Changes are auto-saved</span>
+        <div className="mt-5 flex items-center justify-between gap-2 border-t border-border pt-4">
+          <span className="text-xs text-subtle-foreground">Changes are auto-saved</span>
           <div className="flex gap-2">
             <Button variant="outline" type="button">Reset</Button>
             <Button type="button">Save changes</Button>

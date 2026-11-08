@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[60] flex flex-col gap-2">
+      <div className="fixed bottom-4 end-4 z-[60] flex flex-col gap-2">
         {items.map((t) => (
           <Toast key={t.id} onClose={() => setItems((prev) => prev.filter((x) => x.id !== t.id))}>
             {t.message}

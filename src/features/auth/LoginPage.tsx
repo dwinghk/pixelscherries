@@ -25,34 +25,59 @@ export default function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       {/* Form */}
       <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:w-1/2 lg:flex-none">
         <div className="mx-auto w-full max-w-sm">
           <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-lg bg-brand" />
+            <div className="size-9 rounded-lg bg-brand" />
             <span className="text-lg font-semibold">COM Dashboard</span>
           </div>
 
-          <h1 className="mt-8 text-2xl font-bold text-sm-900 dark:text-sm-100">Sign In</h1>
-          <p className="mt-1 text-sm text-sm-400">Enter your email address and password to access account.</p>
+          <h1 className="mt-8 text-2xl font-bold text-foreground">Sign In</h1>
+          <p className="mt-1 text-sm text-subtle-foreground">Enter your email address and password to access account.</p>
 
-          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit(() => {})}>
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit(() => {})} noValidate>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-sm-600 dark:text-sm-300">Email address</label>
-              <Input placeholder="name@company.com" {...register("email")} />
-              {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
+              <label htmlFor="login-email" className="text-sm font-medium text-muted-foreground">
+                Email address
+              </label>
+              <Input
+                id="login-email"
+                placeholder="name@company.com"
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={errors.email ? "login-email-error" : undefined}
+                {...register("email")}
+              />
+              {errors.email && (
+                <p id="login-email-error" role="alert" className="text-xs text-danger-foreground">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-sm-600 dark:text-sm-300">Password</label>
-              <Input type="password" placeholder="••••••••" {...register("password")} />
-              {errors.password && <p className="text-xs text-red-600">{errors.password.message}</p>}
+              <label htmlFor="login-password" className="text-sm font-medium text-muted-foreground">
+                Password
+              </label>
+              <Input
+                id="login-password"
+                type="password"
+                placeholder="••••••••"
+                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={errors.password ? "login-password-error" : undefined}
+                {...register("password")}
+              />
+              {errors.password && (
+                <p id="login-password-error" role="alert" className="text-xs text-danger-foreground">
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-between">
-              <a href="#" className="text-sm text-[var(--acc-1)] hover:underline">Forgot your password?</a>
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-sm-500 dark:text-sm-400">
+              <a href="#" className="text-sm text-primary-text hover:underline">Forgot your password?</a>
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                 <Checkbox defaultChecked />
                 Remember me
               </label>
@@ -61,23 +86,23 @@ export default function LoginPage() {
             <Button type="submit" className="mt-2 w-full">Log In</Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-sm-400">
-            <span className="h-px flex-1 bg-sm-200 dark:bg-sm-800" />
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-subtle-foreground">
+            <span className="h-px flex-1 bg-border" />
             Sign in with
-            <span className="h-px flex-1 bg-sm-200 dark:bg-sm-800" />
+            <span className="h-px flex-1 bg-border" />
           </div>
 
           <div className="flex justify-center gap-3">
             {socials.map((Icon, i) => (
               <IconButton key={i} aria-label={`Sign in with ${Icon.name}`}>
-                <Icon className="h-5 w-5" />
+                <Icon className="size-5" />
               </IconButton>
             ))}
           </div>
 
-          <p className="mt-6 text-center text-sm text-sm-400">
+          <p className="mt-6 text-center text-sm text-subtle-foreground">
             Don't have an account?{" "}
-            <a href="#" className="font-medium text-[var(--acc-1)] hover:underline">Sign Up</a>
+            <a href="#" className="font-medium text-primary-text hover:underline">Sign Up</a>
           </p>
         </div>
       </div>
@@ -86,11 +111,11 @@ export default function LoginPage() {
       <div className="hidden flex-col justify-center gap-10 bg-brand p-12 lg:flex lg:w-1/2">
         {features.map((f) => (
           <div key={f.title}>
-            <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-              <f.icon className="h-5 w-5 text-white" />
+            <div className="mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-primary-foreground/15 backdrop-blur-sm">
+              <f.icon className="size-5 text-primary-foreground" />
             </div>
-            <h2 className="text-xl font-bold text-white">{f.title}</h2>
-            <p className="mt-2 max-w-md text-sm text-white/80">{f.text}</p>
+            <h2 className="text-xl font-bold text-primary-foreground">{f.title}</h2>
+            <p className="mt-2 max-w-md text-sm text-primary-foreground/80">{f.text}</p>
           </div>
         ))}
       </div>

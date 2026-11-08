@@ -15,8 +15,8 @@ const toneLabel: Record<AlertTone, string> = {
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
-      {description ? <p className="mt-0.5 mb-3 text-xs text-sm-400">{description}</p> : <div className="mb-3" />}
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      {description ? <p className="mt-0.5 mb-3 text-xs text-subtle-foreground">{description}</p> : <div className="mb-3" />}
       {children}
     </div>
   );

@@ -14,7 +14,7 @@ const socials = [Facebook, Twitter, Linkedin, Instagram];
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-sm-600 dark:text-sm-300">{label}</label>
+      <label className="text-sm font-medium text-muted-foreground">{label}</label>
       {children}
     </div>
   );
@@ -26,16 +26,16 @@ function MyProfileCard() {
       <CardContent className="p-6">
         <div className="flex justify-end gap-1">
           {socials.map((Icon, i) => (
-            <button key={i} className="rounded-md p-1.5 text-sm-400 hover:bg-sm-100 hover:text-[var(--acc-1)] dark:hover:bg-sm-800" aria-label="Social">
-              <Icon className="h-4 w-4" />
+            <button key={i} className="rounded-md p-1.5 text-subtle-foreground hover:bg-surface-muted hover:text-primary-text" aria-label="Social">
+              <Icon className="size-4" />
             </button>
           ))}
         </div>
         <div className="flex flex-col items-center text-center">
           <Avatar name="Emily Jecno" size="lg" />
-          <h2 className="mt-3 text-lg font-bold text-sm-900 dark:text-sm-100">Emily Jecno</h2>
-          <p className="text-xs uppercase tracking-wide text-[var(--acc-1)]">Designer</p>
-          <p className="mt-3 text-sm text-sm-400">
+          <h2 className="mt-3 text-lg font-bold text-foreground">Emily Jecno</h2>
+          <p className="text-xs uppercase tracking-wide text-primary-text">Designer</p>
+          <p className="mt-3 text-sm text-subtle-foreground">
             On the other hand, we denounce with righteous indignation and dislike men who are so beguiled.
           </p>
         </div>
@@ -116,13 +116,13 @@ function ProjectsTable() {
               <Th>Date</Th>
               <Th>Status</Th>
               <Th>Price</Th>
-              <Th className="text-right">Actions</Th>
+              <Th className="text-end">Actions</Th>
             </tr>
           </THead>
           <TBody>
             {projects.map((p) => (
               <TRow key={p.id}>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{p.name}</Td>
+                <Td className="font-medium text-foreground">{p.name}</Td>
                 <Td>{p.date}</Td>
                 <Td><Badge variant={statusVariant[p.status]}>{p.status}</Badge></Td>
                 <Td>{p.price}</Td>
@@ -130,7 +130,7 @@ function ProjectsTable() {
                   <div className="flex justify-end gap-2">
                     <Button variant="ghost" size="sm">Edit</Button>
                     <Button variant="ghost" size="sm">Update</Button>
-                    <Button variant="ghost" size="sm" className="text-red-600">Delete</Button>
+                    <Button variant="ghost" size="sm" className="text-danger-foreground">Delete</Button>
                   </div>
                 </Td>
               </TRow>

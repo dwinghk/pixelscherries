@@ -13,8 +13,8 @@ export function FileDropzone({ onFiles, accept = "*/*", label = "Drop files or c
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center text-sm text-sm-400 transition-colors",
-        drag ? "border-[var(--acc-1)] bg-primary-soft" : "border-sm-300 dark:border-sm-700"
+        "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center text-sm text-subtle-foreground transition-colors",
+        drag ? "border-primary bg-primary-soft" : "border-border-strong"
       )}
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
       onDragLeave={() => setDrag(false)}
@@ -23,7 +23,7 @@ export function FileDropzone({ onFiles, accept = "*/*", label = "Drop files or c
       role="button"
       tabIndex={0}
     >
-      <UploadCloud className="h-8 w-8 text-[var(--acc-1)]" />
+      <UploadCloud className="size-8 text-primary-text" />
       <span>{label}</span>
       <input ref={inputRef} type="file" accept={accept} hidden onChange={(e) => handleFiles(e.target.files)} />
     </div>

@@ -17,6 +17,7 @@ import {
   Sparkles,
   CheckCheck,
   ChevronDown,
+  ArrowLeft,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -33,10 +34,10 @@ import { conversations, thread, type Message } from "./data";
 import { cn } from "@/lib/cn";
 
 const tagStyles: Record<string, string> = {
-  Interested: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-  English: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
-  Manager: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
-  "50+ Users": "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  Interested: "bg-success-soft text-success-foreground",
+  English: "bg-info-soft text-info-foreground",
+  Manager: "bg-info-soft text-info-foreground",
+  "50+ Users": "bg-warning-soft text-warning-foreground",
 };
 
 function ConversationItem({
@@ -53,22 +54,22 @@ function ConversationItem({
     <button
       onClick={onSelect}
       className={cn(
-        "flex w-full items-start gap-3 border-b border-sm-100 px-4 py-3 text-left transition-colors hover:bg-sm-50 dark:border-sm-800 dark:hover:bg-sm-800/40",
-        active && "bg-primary-soft dark:bg-sm-800/60"
+        "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-start transition-colors hover:bg-surface-subtle",
+        active && "bg-primary-soft"
       )}
     >
       <Avatar name={c.name} status="online" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium text-sm-900 dark:text-sm-100">{c.name}</span>
-          <span className="shrink-0 text-xs text-sm-400">{c.time}</span>
+          <span className="truncate text-sm font-medium text-foreground">{c.name}</span>
+          <span className="shrink-0 text-xs text-subtle-foreground">{c.time}</span>
         </div>
-        {c.tag && <span className="text-[11px] text-sm-400">{c.tag}</span>}
-        <p className="mt-0.5 truncate text-xs text-sm-500">{c.snippet}</p>
+        {c.tag && <span className="ui-micro text-subtle-foreground">{c.tag}</span>}
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">{c.snippet}</p>
         <div className="mt-1 flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] text-sm-400">{c.lastMessage}</span>
+          <span className="truncate ui-micro text-subtle-foreground">{c.lastMessage}</span>
           {c.unread > 0 && (
-            <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-white">
+            <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-brand px-1 ui-micro font-semibold text-primary-foreground">
               {c.unread}
             </span>
           )}
@@ -82,7 +83,7 @@ function MessageBubble({ message }: { message: Message }) {
   if (message.type === "system") {
     return (
       <div className="my-4 flex justify-center">
-        <span className="rounded-full border border-sm-200 bg-sm-50 px-3 py-1 text-xs text-sm-500 dark:border-sm-700 dark:bg-sm-800">
+        <span className="rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs text-muted-foreground">
           {message.text}
         </span>
       </div>
@@ -91,19 +92,19 @@ function MessageBubble({ message }: { message: Message }) {
 
   if (message.type === "suggested") {
     return (
-      <div className="my-4 max-w-md rounded-xl border border-sm-200 bg-sm-50 p-4 dark:border-sm-700 dark:bg-sm-800/50">
+      <div className="my-4 max-w-md rounded-xl border border-border bg-surface-subtle p-4">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-sm font-medium text-sm-700 dark:text-sm-200">
-            <Sparkles className="h-4 w-4 text-[var(--acc-1)]" /> Suggested Response
+          <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+            <Sparkles className="size-4 text-primary-text" /> Suggested Response
           </span>
           <div className="flex gap-1">
-            <IconButton aria-label="Copy"><Copy className="h-4 w-4" /></IconButton>
-            <IconButton aria-label="Edit"><Pencil className="h-4 w-4" /></IconButton>
+            <IconButton aria-label="Copy"><Copy className="size-4" /></IconButton>
+            <IconButton aria-label="Edit"><Pencil className="size-4" /></IconButton>
           </div>
         </div>
-        <p className="mt-2 text-sm text-sm-600 dark:text-sm-300">{message.text}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{message.text}</p>
         <div className="mt-3 flex justify-end gap-2">
-          <Button variant="outline" size="sm"><RefreshCw className="h-3.5 w-3.5" /> Regenerate</Button>
+          <Button variant="outline" size="sm"><RefreshCw className="size-3.5" /> Regenerate</Button>
           <Button size="sm">Apply</Button>
         </div>
       </div>
@@ -117,15 +118,15 @@ function MessageBubble({ message }: { message: Message }) {
         className={cn(
           "max-w-md rounded-2xl px-4 py-2.5 text-sm",
           isUser
-            ? "rounded-bl-sm bg-sm-100 text-sm-800 dark:bg-sm-800 dark:text-sm-100"
-            : "rounded-br-sm bg-brand text-white"
+            ? "rounded-bl-sm bg-surface-muted text-foreground"
+            : "rounded-br-sm bg-brand text-primary-foreground"
         )}
       >
         {message.text}
       </div>
       {isUser && message.readBy && (
-        <span className="mt-1 flex items-center gap-1 text-[11px] text-sm-400">
-          Read by {message.readBy} · {message.time} <CheckCheck className="h-3.5 w-3.5" />
+        <span className="mt-1 flex items-center gap-1 ui-micro text-subtle-foreground">
+          Read by {message.readBy} · {message.time} <CheckCheck className="size-3.5" />
         </span>
       )}
     </div>
@@ -134,13 +135,19 @@ function MessageBubble({ message }: { message: Message }) {
 
 export default function ChatPage() {
   const [selected, setSelected] = useState("1");
+  const [showThread, setShowThread] = useState(false);
   const [input, setInput] = useState("");
   const current = conversations.find((c) => c.id === selected) ?? conversations[0];
 
   return (
-    <div className="flex h-[calc(100vh-6.5rem)] overflow-hidden rounded-lg border border-sm-200 bg-white dark:border-sm-800 dark:bg-sm-900">
+    <div className="flex h-[calc(100dvh_-_6.5rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] overflow-hidden rounded-lg border border-border bg-surface">
       {/* Conversation list */}
-      <aside className="flex w-72 shrink-0 flex-col border-r border-sm-200 dark:border-sm-800">
+      <aside
+        className={cn(
+          "w-full shrink-0 flex-col border-e border-border lg:flex lg:w-72",
+          showThread ? "hidden" : "flex"
+        )}
+      >
         <div className="px-3 pt-3">
           <Tabs defaultValue="all">
             <TabsList className="w-full">
@@ -151,39 +158,50 @@ export default function ChatPage() {
           </Tabs>
         </div>
         <div className="relative p-3">
-          <Search className="absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-sm-400" />
-          <Input className="pl-8" placeholder="Search conversations…" />
+          <Search className="absolute start-5 top-1/2 size-4 -translate-y-1/2 text-subtle-foreground" />
+          <Input className="ps-8" placeholder="Search conversations…" />
         </div>
-        <div className="flex items-center justify-between border-b border-sm-100 px-4 py-2 text-xs text-sm-400 dark:border-sm-800">
-          <span className="font-medium text-sm-500">Last message</span>
-          <Filter className="h-3.5 w-3.5" />
+        <div className="flex items-center justify-between border-b border-border px-4 py-2 text-xs text-subtle-foreground">
+          <span className="font-medium text-muted-foreground">Last message</span>
+          <Filter className="size-3.5" />
         </div>
         <div className="flex-1 overflow-y-auto">
           {conversations.map((c) => (
-            <ConversationItem key={c.id} conversation={c} active={c.id === selected} onSelect={() => setSelected(c.id)} />
+            <ConversationItem
+              key={c.id}
+              conversation={c}
+              active={c.id === selected}
+              onSelect={() => {
+                setSelected(c.id);
+                setShowThread(true);
+              }}
+            />
           ))}
         </div>
       </aside>
 
       {/* Thread */}
-      <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-3 border-b border-sm-200 px-4 py-3 dark:border-sm-800">
+      <section className={cn("min-w-0 flex-1 flex-col", showThread ? "flex" : "hidden lg:flex")}>
+        <header className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3">
+          <IconButton aria-label="Back to conversations" className="lg:hidden" onClick={() => setShowThread(false)}>
+            <ArrowLeft className="size-4 rtl:rotate-180" />
+          </IconButton>
           <Avatar name={current.name} status="online" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-sm-900 dark:text-sm-100">{current.name}</p>
+            <p className="truncate text-sm font-semibold text-foreground">{current.name}</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {["Interested", "English", "Manager", "50+ Users"].map((t) => (
-                <span key={t} className={cn("rounded-md px-1.5 py-0.5 text-[11px] font-medium", tagStyles[t])}>
+                <span key={t} className={cn("rounded-md px-1.5 py-0.5 ui-micro font-medium", tagStyles[t])}>
                   {t}
                 </span>
               ))}
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
-                  <Avatar name="Rachel Chan" size="sm" /> Rachel Chan <ChevronDown className="h-3.5 w-3.5" />
+                  <Avatar name="Rachel Chan" size="sm" /> Rachel Chan <ChevronDown className="size-3.5" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -191,26 +209,26 @@ export default function ChatPage() {
                 <DropdownMenuItem>Unassign</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <IconButton aria-label="Call"><Phone className="h-4 w-4" /></IconButton>
-            <IconButton aria-label="More"><MoreHorizontal className="h-4 w-4" /></IconButton>
-            <IconButton aria-label="Resolve"><Check className="h-4 w-4" /></IconButton>
-            <IconButton aria-label="Add"><Plus className="h-4 w-4" /></IconButton>
+            <IconButton aria-label="Call"><Phone className="size-4" /></IconButton>
+            <IconButton aria-label="More"><MoreHorizontal className="size-4" /></IconButton>
+            <IconButton aria-label="Resolve"><Check className="size-4" /></IconButton>
+            <IconButton aria-label="Add"><Plus className="size-4" /></IconButton>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-3 md:p-6">
           {thread.map((m) => (
             <MessageBubble key={m.id} message={m} />
           ))}
         </div>
 
-        <div className="border-t border-sm-200 p-3 dark:border-sm-800">
-          <div className="flex items-end gap-2 rounded-xl border border-sm-200 p-2 dark:border-sm-700">
+        <div className="border-t border-border p-3">
+          <div className="flex items-end gap-2 rounded-xl border border-border p-2">
             <div className="flex items-center gap-1">
-              <IconButton aria-label="Emoji"><Smile className="h-4 w-4" /></IconButton>
-              <IconButton aria-label="Attach"><Paperclip className="h-4 w-4" /></IconButton>
-              <IconButton aria-label="Image"><ImageIcon className="h-4 w-4" /></IconButton>
-              <IconButton aria-label="Schedule"><Calendar className="h-4 w-4" /></IconButton>
+              <IconButton aria-label="Emoji"><Smile className="size-4" /></IconButton>
+              <IconButton aria-label="Attach"><Paperclip className="size-4" /></IconButton>
+              <IconButton aria-label="Image" className="hidden sm:inline-flex"><ImageIcon className="size-4" /></IconButton>
+              <IconButton aria-label="Schedule" className="hidden sm:inline-flex"><Calendar className="size-4" /></IconButton>
             </div>
             <Input
               className="flex-1 border-none shadow-none focus:outline-none"
@@ -218,41 +236,41 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
-            <IconButton aria-label="Send" className="bg-brand text-white hover:bg-brand/90">
-              <Send className="h-4 w-4" />
+            <IconButton aria-label="Send" className="bg-brand text-primary-foreground hover:brightness-110">
+              <Send className="size-4 rtl:-scale-x-100" />
             </IconButton>
           </div>
         </div>
       </section>
 
       {/* Details */}
-      <aside className="hidden w-72 shrink-0 flex-col border-l border-sm-200 dark:border-sm-800 lg:flex">
-        <div className="border-b border-sm-200 px-5 py-4 dark:border-sm-800">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sm-400">ID</p>
-          <p className="mt-1 text-sm font-medium text-sm-900 dark:text-sm-100">#728</p>
+      <aside className="hidden w-72 shrink-0 flex-col border-s border-border xl:flex">
+        <div className="border-b border-border px-5 py-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-subtle-foreground">ID</p>
+          <p className="mt-1 text-sm font-medium text-foreground">#728</p>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-sm-400">General</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-subtle-foreground">General</p>
           <dl className="mt-3 space-y-4">
             <div>
-              <dt className="text-xs text-sm-400">Client's Status</dt>
-              <dd className="mt-1 flex items-center justify-between text-sm font-medium text-sm-800 dark:text-sm-200">
-                Qualification <ChevronDown className="h-4 w-4 text-sm-400" />
+              <dt className="text-xs text-subtle-foreground">Client's Status</dt>
+              <dd className="mt-1 flex items-center justify-between text-sm font-medium text-foreground">
+                Qualification <ChevronDown className="size-4 text-subtle-foreground" />
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-sm-400">Company Name</dt>
-              <dd className="mt-1 text-sm font-medium text-sm-800 dark:text-sm-200">imbée</dd>
+              <dt className="text-xs text-subtle-foreground">Company Name</dt>
+              <dd className="mt-1 text-sm font-medium text-foreground">imbée</dd>
             </div>
             <div>
-              <dt className="text-xs text-sm-400">Company Size</dt>
-              <dd className="mt-1 flex items-center justify-between text-sm font-medium text-sm-800 dark:text-sm-200">
-                20-30 <ChevronDown className="h-4 w-4 text-sm-400" />
+              <dt className="text-xs text-subtle-foreground">Company Size</dt>
+              <dd className="mt-1 flex items-center justify-between text-sm font-medium text-foreground">
+                20-30 <ChevronDown className="size-4 text-subtle-foreground" />
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-sm-400">Where did you hear about us?</dt>
-              <dd className="mt-1 text-sm font-medium text-sm-800 dark:text-sm-200">Facebook</dd>
+              <dt className="text-xs text-subtle-foreground">Where did you hear about us?</dt>
+              <dd className="mt-1 text-sm font-medium text-foreground">Facebook</dd>
             </div>
           </dl>
         </div>

@@ -7,7 +7,7 @@ describe("Alert", () => {
     render(<Alert>Heads up</Alert>);
 
     const el = screen.getByText("Heads up");
-    expect(el.className).toContain("bg-sky-50");
+    expect(el.className).toContain("bg-info-soft");
     expect(el.className).toContain("rounded-lg");
   });
 
@@ -15,15 +15,15 @@ describe("Alert", () => {
     render(<Alert appearance="solid" variant="success">Saved</Alert>);
 
     const el = screen.getByText("Saved");
-    expect(el.className).toContain("bg-green-500");
-    expect(el.className).toContain("text-white");
+    expect(el.className).toContain("bg-success");
+    expect(el.className).toContain("text-success-contrast");
   });
 
   it("renders an outline appearance with a colored border", () => {
     render(<Alert appearance="outline" variant="danger">Failed</Alert>);
 
     const el = screen.getByText("Failed");
-    expect(el.className).toContain("border-red-500");
+    expect(el.className).toContain("border-danger");
     expect(el.className).toContain("bg-transparent");
   });
 
@@ -38,7 +38,7 @@ describe("Alert", () => {
     expect(screen.getByText("Brand").className).toContain("bg-primary-soft");
 
     rerender(<Alert variant="neutral">Neutral</Alert>);
-    expect(screen.getByText("Neutral").className).toContain("bg-sm-100");
+    expect(screen.getByText("Neutral").className).toContain("bg-surface-muted");
   });
 
   it("merges a custom className", () => {

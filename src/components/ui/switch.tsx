@@ -9,15 +9,15 @@ const trackSize: Record<ControlSize, string> = {
 };
 
 const thumbSize: Record<ControlSize, string> = {
-  sm: "h-4 w-4",
-  md: "h-5 w-5",
-  lg: "h-6 w-6",
+  sm: "size-4",
+  md: "size-5",
+  lg: "size-6",
 };
 
 const thumbShift: Record<ControlSize, string> = {
-  sm: "data-[state=checked]:translate-x-4",
-  md: "data-[state=checked]:translate-x-4",
-  lg: "data-[state=checked]:translate-x-5",
+  sm: "ltr:data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-4",
+  md: "ltr:data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-4",
+  lg: "ltr:data-[state=checked]:translate-x-5 rtl:data-[state=checked]:-translate-x-5",
 };
 
 export interface SwitchProps extends React.ComponentProps<typeof SwitchPrimitive.Root> {
@@ -29,8 +29,8 @@ export interface SwitchProps extends React.ComponentProps<typeof SwitchPrimitive
 export const Switch = ({ className, color = "brand", size = "md", ...props }: SwitchProps) => (
   <SwitchPrimitive.Root
     className={cn(
-      "relative inline-flex shrink-0 items-center rounded-full border border-transparent bg-sm-300 dark:bg-sm-700",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+      "relative inline-flex shrink-0 items-center rounded-full border border-transparent bg-border-strong",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
       "disabled:cursor-not-allowed disabled:opacity-50",
       trackSize[size],
       controlChecked[color],
@@ -39,7 +39,7 @@ export const Switch = ({ className, color = "brand", size = "md", ...props }: Sw
     {...props}
   >
     <SwitchPrimitive.Thumb
-      className={cn("block rounded-full bg-white shadow transition-transform", thumbSize[size], thumbShift[size])}
+      className={cn("block rounded-full bg-surface shadow transition-transform", thumbSize[size], thumbShift[size])}
     />
   </SwitchPrimitive.Root>
 );

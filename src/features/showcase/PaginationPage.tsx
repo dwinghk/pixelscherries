@@ -7,7 +7,7 @@ function Demo({ title, children }: { title: string; children: React.ReactNode })
   return (
     <Card>
       <CardContent className="flex flex-col gap-3 p-5">
-        <span className="text-xs font-medium uppercase tracking-wide text-sm-400">{title}</span>
+        <span className="text-xs font-medium uppercase tracking-wide text-subtle-foreground">{title}</span>
         {children}
       </CardContent>
     </Card>
@@ -63,9 +63,9 @@ function InfoDemo() {
   return (
     <Demo title="With info text">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-sm text-sm-400">
-          Showing <span className="font-medium text-sm-700 dark:text-sm-200">{from}–{to}</span> of{" "}
-          <span className="font-medium text-sm-700 dark:text-sm-200">{total}</span>
+        <span className="text-sm text-subtle-foreground">
+          Showing <span className="font-medium text-foreground">{from}–{to}</span> of{" "}
+          <span className="font-medium text-foreground">{total}</span>
         </span>
         <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
       </div>

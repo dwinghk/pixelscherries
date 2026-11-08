@@ -6,7 +6,7 @@ import { Spinner } from "@/components/ui/spinner";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="mb-3 text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -22,15 +22,15 @@ export default function SpinnersPage() {
           <CardContent className="flex items-center gap-8 p-5">
             <div className="flex flex-col items-center gap-2">
               <Spinner size="sm" />
-              <span className="text-xs text-sm-400">Small</span>
+              <span className="text-xs text-subtle-foreground">Small</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Spinner size="md" />
-              <span className="text-xs text-sm-400">Medium</span>
+              <span className="text-xs text-subtle-foreground">Medium</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Spinner size="lg" />
-              <span className="text-xs text-sm-400">Large</span>
+              <span className="text-xs text-subtle-foreground">Large</span>
             </div>
           </CardContent>
         </Card>
@@ -41,17 +41,17 @@ export default function SpinnersPage() {
           <CardContent className="flex items-center gap-8 p-5">
             <div className="flex flex-col items-center gap-2">
               <Spinner color="brand" />
-              <span className="text-xs text-sm-400">Brand</span>
+              <span className="text-xs text-subtle-foreground">Brand</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Spinner color="neutral" />
-              <span className="text-xs text-sm-400">Neutral</span>
+              <span className="text-xs text-subtle-foreground">Neutral</span>
             </div>
             <div className="flex flex-col items-center gap-2">
-              <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-sm-900 dark:bg-sm-800">
+              <div className="flex size-16 items-center justify-center rounded-lg bg-inverse-surface">
                 <Spinner color="white" />
               </div>
-              <span className="text-xs text-sm-400">White</span>
+              <span className="text-xs text-subtle-foreground">White</span>
             </div>
           </CardContent>
         </Card>
@@ -61,7 +61,7 @@ export default function SpinnersPage() {
         <Card>
           <CardContent className="flex items-center gap-3 p-5">
             <Spinner size="sm" />
-            <span className="text-sm text-sm-500">Loading…</span>
+            <span className="text-sm text-muted-foreground">Loading…</span>
           </CardContent>
         </Card>
       </Section>
@@ -70,11 +70,11 @@ export default function SpinnersPage() {
         <Card>
           <CardContent className="flex items-center gap-3 p-5">
             <Button disabled>
-              <Spinner size="sm" color="white" className="mr-2" />
+              <Spinner size="sm" color="white" className="me-2" />
               Saving…
             </Button>
             <Button variant="outline">
-              <Spinner size="sm" className="mr-2" />
+              <Spinner size="sm" className="me-2" />
               Refreshing
             </Button>
           </CardContent>

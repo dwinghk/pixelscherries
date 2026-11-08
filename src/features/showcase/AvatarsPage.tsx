@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="mb-3 text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -30,15 +30,15 @@ export default function AvatarsPage() {
           <CardContent className="flex items-end gap-5 p-5">
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" size="sm" />
-              <span className="text-xs text-sm-400">Small</span>
+              <span className="text-xs text-subtle-foreground">Small</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" size="md" />
-              <span className="text-xs text-sm-400">Medium</span>
+              <span className="text-xs text-subtle-foreground">Medium</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" size="lg" />
-              <span className="text-xs text-sm-400">Large</span>
+              <span className="text-xs text-subtle-foreground">Large</span>
             </div>
           </CardContent>
         </Card>
@@ -49,19 +49,19 @@ export default function AvatarsPage() {
           <CardContent className="flex items-end gap-6 p-5">
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" status="online" />
-              <span className="text-xs text-sm-400">Online</span>
+              <span className="text-xs text-subtle-foreground">Online</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" status="busy" />
-              <span className="text-xs text-sm-400">Busy</span>
+              <span className="text-xs text-subtle-foreground">Busy</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" status="away" />
-              <span className="text-xs text-sm-400">Away</span>
+              <span className="text-xs text-subtle-foreground">Away</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <Avatar name="Alex Morgan" status="offline" />
-              <span className="text-xs text-sm-400">Offline</span>
+              <span className="text-xs text-subtle-foreground">Offline</span>
             </div>
           </CardContent>
         </Card>
@@ -88,10 +88,10 @@ export default function AvatarsPage() {
               <div key={m.name} className="flex items-center gap-3">
                 <Avatar name={m.name} />
                 <div>
-                  <p className="text-sm font-medium text-sm-900 dark:text-sm-100">{m.name}</p>
-                  <p className="text-xs text-sm-400">{m.role}</p>
+                  <p className="text-sm font-medium text-foreground">{m.name}</p>
+                  <p className="text-xs text-subtle-foreground">{m.role}</p>
                 </div>
-                <Badge variant="brand" className="ml-auto">Active</Badge>
+                <Badge variant="brand" className="ms-auto">Active</Badge>
               </div>
             ))}
           </CardContent>
@@ -104,7 +104,7 @@ export default function AvatarsPage() {
             {palette.map((gradient, i) => (
               <div
                 key={gradient}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${gradient} text-xs font-semibold text-white`}
+                className={`inline-flex size-10 items-center justify-center rounded-full bg-linear-to-br ${gradient} text-xs font-semibold text-primary-foreground`}
               >
                 {["AM", "JR", "KH", "DS", "JS"][i]}
               </div>

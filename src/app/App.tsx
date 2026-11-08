@@ -12,7 +12,7 @@ export default function App() {
       <LocaleProvider>
         <ToastProvider>
           <ErrorBoundary>
-            <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Spinner /></div>}>
+            <Suspense fallback={<div className="flex min-h-dvh items-center justify-center"><Spinner /></div>}>
               <AppRoutes />
             </Suspense>
           </ErrorBoundary>

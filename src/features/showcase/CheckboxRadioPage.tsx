@@ -11,8 +11,8 @@ const sizes: ControlSize[] = ["sm", "md", "lg"];
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
-      {description ? <p className="mt-0.5 mb-3 text-xs text-sm-400">{description}</p> : <div className="mb-3" />}
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      {description ? <p className="mt-0.5 mb-3 text-xs text-subtle-foreground">{description}</p> : <div className="mb-3" />}
       {children}
     </div>
   );
@@ -20,7 +20,7 @@ function Section({ title, description, children }: { title: string; description?
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex items-center gap-2.5 text-sm text-sm-600 dark:text-sm-300">
+    <label className="flex items-center gap-2.5 text-sm text-muted-foreground">
       {children}
       <span>{label}</span>
     </label>
@@ -31,7 +31,7 @@ function Swatch({ label, children }: { label: string; children: React.ReactNode 
   return (
     <div className="flex flex-col items-center gap-2">
       {children}
-      <span className="text-xs capitalize text-sm-400">{label}</span>
+      <span className="text-xs capitalize text-subtle-foreground">{label}</span>
     </div>
   );
 }
@@ -139,8 +139,8 @@ export default function CheckboxRadioPage() {
       <Section title="With labels" description="Selection controls paired with a caption">
         <Card>
           <CardContent className="p-5">
-            <fieldset className="w-64 rounded-lg border border-sm-200 p-4 dark:border-sm-700">
-              <legend className="px-1 text-xs font-medium text-sm-500">Login options</legend>
+            <fieldset className="w-64 rounded-lg border border-border p-4">
+              <legend className="px-1 text-xs font-medium text-muted-foreground">Login options</legend>
               <div className="flex flex-col gap-3">
                 <Row label="Remember me">
                   <Checkbox defaultChecked />

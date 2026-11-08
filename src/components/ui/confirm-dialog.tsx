@@ -16,7 +16,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-w-sm">
         <DialogTitle className="text-base font-semibold">{title}</DialogTitle>
-        {description && <p className="mt-1 text-sm text-sm-500">{description}</p>}
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" onClick={onCancel}>{cancelLabel}</Button>
           <Button variant="danger" onClick={onConfirm}>{confirmLabel}</Button>

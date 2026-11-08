@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { KpiStatCard } from "@/components/ui/kpi-stat-card";
 import { ChartCard } from "@/components/ui/chart-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, AvatarGroup } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { DataTable, type Column } from "@/components/ui/data-table";
@@ -19,16 +19,6 @@ import {
   type ProjectSummary,
 } from "./data";
 
-function AvatarStack({ names }: { names: string[] }) {
-  return (
-    <div className="flex -space-x-2">
-      {names.map((n) => (
-        <Avatar key={n} name={n} size="sm" className="ring-2 ring-white dark:ring-sm-900" />
-      ))}
-    </div>
-  );
-}
-
 const taskStatusVariant: Record<MainTask["status"], "success" | "brand" | "warning"> = {
   Completed: "success",
   "In progress": "brand",
@@ -43,10 +33,10 @@ function MainTasks() {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {mainTasks.map((task) => (
-          <div key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-sm-100 p-3 dark:border-sm-800">
+          <div key={task.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="truncate text-sm font-medium text-sm-800 dark:text-sm-200">{task.title}</span>
-              <AvatarStack names={task.assignees} />
+              <span className="truncate text-sm font-medium text-foreground">{task.title}</span>
+              <AvatarGroup names={task.assignees} size="sm" />
             </div>
             <Badge variant={taskStatusVariant[task.status]}>{task.status}</Badge>
           </div>
@@ -65,14 +55,14 @@ function DailyTasks() {
       <CardContent className="flex flex-col gap-4">
         {dailyTasks.map((task) => (
           <div key={task.id} className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-sm-800 dark:text-sm-200">{task.title}</span>
+            <span className="text-sm font-medium text-foreground">{task.title}</span>
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1.5">
                 {task.stack.map((s) => (
                   <Badge key={s} variant="neutral">{s}</Badge>
                 ))}
               </div>
-              <AvatarStack names={task.assignees} />
+              <AvatarGroup names={task.assignees} size="sm" />
             </div>
           </div>
         ))}
@@ -93,10 +83,10 @@ function TeamMembers() {
             <Avatar name={m.name} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-sm font-medium text-sm-800 dark:text-sm-200">{m.name}</span>
-                <span className="text-xs text-sm-400">{m.progress}%</span>
+                <span className="truncate text-sm font-medium text-foreground">{m.name}</span>
+                <span className="text-xs text-subtle-foreground">{m.progress}%</span>
               </div>
-              <p className="truncate text-xs text-sm-400">{m.role}</p>
+              <p className="truncate text-xs text-subtle-foreground">{m.role}</p>
               <Progress value={m.progress} size="sm" className="mt-1.5" />
             </div>
           </div>
@@ -117,10 +107,10 @@ function RecentTransactions() {
           <div key={tx.id} className="flex items-center gap-3">
             <Avatar name={tx.name} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-sm-800 dark:text-sm-200">{tx.name}</p>
-              <p className="truncate text-xs text-sm-400">{tx.date}</p>
+              <p className="truncate text-sm font-medium text-foreground">{tx.name}</p>
+              <p className="truncate text-xs text-subtle-foreground">{tx.date}</p>
             </div>
-            <span className="text-sm font-semibold text-sm-900 dark:text-sm-100">{tx.amount}</span>
+            <span className="text-sm font-semibold text-foreground">{tx.amount}</span>
           </div>
         ))}
       </CardContent>
@@ -135,24 +125,24 @@ const statusVariant: Record<ProjectSummary["status"], "success" | "brand" | "war
 };
 
 const columns: Column<ProjectSummary>[] = [
-  { key: "no", header: "S.No" },
+  { key: "no", header: "S.No", className: "hidden xl:table-cell" },
   { key: "title", header: "Title", sortable: true, sortValue: (r) => r.title },
-  { key: "assignees", header: "Assigned To", render: (r) => <AvatarStack names={r.assignees} /> },
-  { key: "tasks", header: "Tasks" },
+  { key: "assignees", header: "Assigned To", render: (r) => <AvatarGroup names={r.assignees} size="sm" />, className: "hidden lg:table-cell" },
+  { key: "tasks", header: "Tasks", className: "hidden md:table-cell" },
   {
     key: "progress",
     header: "Progress",
     sortable: true,
     sortValue: (r) => r.progress,
     render: (r) => (
-      <div className="flex min-w-32 items-center gap-2">
-        <Progress value={r.progress} size="sm" />
-        <span className="w-9 text-right text-xs text-sm-400">{r.progress}%</span>
+      <div className="flex min-w-0 items-center gap-2 sm:min-w-32">
+        <Progress value={r.progress} size="sm" className="w-12 sm:w-full" />
+        <span className="hidden w-9 text-end text-xs text-subtle-foreground sm:block">{r.progress}%</span>
       </div>
     ),
   },
   { key: "status", header: "Status", render: (r) => <Badge variant={statusVariant[r.status]}>{r.status}</Badge> },
-  { key: "dueDate", header: "Due Date" },
+  { key: "dueDate", header: "Due Date", className: "hidden xl:table-cell" },
 ];
 
 export default function ProjectsPage() {
@@ -161,7 +151,7 @@ export default function ProjectsPage() {
     <div>
       <PageHeader title={t("dashboards.projects")} description="Overview of project progress" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kpis.map((k) => (
           <KpiStatCard key={k.label} label={k.label} value={k.value} delta={k.delta} trend={k.trend} />
         ))}

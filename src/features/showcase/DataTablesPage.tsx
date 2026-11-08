@@ -61,14 +61,14 @@ const columns: Column<Row>[] = [
     render: (r) => (
       <div className="flex items-center gap-3">
         <Avatar name={r.name} size="sm" />
-        <span className="font-medium text-sm-900 dark:text-sm-100">{r.name}</span>
+        <span className="font-medium text-foreground">{r.name}</span>
       </div>
     ),
   },
-  { key: "role", header: "Role", sortable: true, sortValue: (r) => r.role },
+  { key: "role", header: "Role", sortable: true, sortValue: (r) => r.role, className: "hidden md:table-cell" },
   { key: "status", header: "Status", render: (r) => <Badge variant={statusVariant[r.status]}>{r.status}</Badge> },
-  { key: "score", header: "Score", sortable: true, sortValue: (r) => r.score },
-  { key: "date", header: "Date", sortable: true, sortValue: (r) => r.date },
+  { key: "score", header: "Score", sortable: true, sortValue: (r) => r.score, className: "hidden sm:table-cell" },
+  { key: "date", header: "Date", sortable: true, sortValue: (r) => r.date, className: "hidden lg:table-cell" },
 ];
 
 function BasicTable() {
@@ -92,7 +92,7 @@ function SearchTable() {
     <Card>
       <CardHeader>
         <CardTitle>With Search</CardTitle>
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" className="w-48" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search…" className="w-full sm:w-48" />
       </CardHeader>
       <CardContent>
         <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} pageSize={8} emptyTitle="No results found" />
@@ -116,8 +116,8 @@ function SelectionTable() {
         <CardTitle>With Selection</CardTitle>
         {selected.size > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-sm-400">{selected.size} selected</span>
-            <Button variant="outline" size="sm"><Download className="h-3.5 w-3.5" /> Export</Button>
+            <span className="text-xs text-subtle-foreground">{selected.size} selected</span>
+            <Button variant="outline" size="sm"><Download className="size-3.5" /> Export</Button>
           </div>
         )}
       </CardHeader>
@@ -151,7 +151,7 @@ function ActionTable() {
                 <div className="flex justify-end">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="sm" aria-label="Actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" aria-label="Actions"><MoreHorizontal className="size-4" /></Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem>Edit</DropdownMenuItem>

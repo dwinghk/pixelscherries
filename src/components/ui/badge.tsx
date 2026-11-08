@@ -7,12 +7,12 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        neutral: "bg-sm-100 text-sm-600 dark:bg-sm-800 dark:text-sm-300",
-        brand: "bg-primary-soft text-[color:var(--acc-2)]",
-        success: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-        warning: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-        danger: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-        info: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
+        neutral: "bg-surface-muted text-muted-foreground",
+        brand: "bg-primary-soft text-primary-text",
+        success: "bg-success-soft text-success-foreground",
+        warning: "bg-warning-soft text-warning-foreground",
+        danger: "bg-danger-soft text-danger-foreground",
+        info: "bg-info-soft text-info-foreground",
       },
     },
     defaultVariants: { variant: "neutral" },
@@ -23,27 +23,27 @@ export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["varia
 export type BadgeSize = "sm" | "md" | "lg";
 
 const bubbleTone: Record<BadgeVariant, string> = {
-  neutral: "bg-sm-600 text-white dark:bg-sm-500",
-  brand: "bg-[var(--acc-1)] text-white",
-  success: "bg-green-500 text-white",
-  warning: "bg-amber-500 text-white",
-  danger: "bg-red-500 text-white",
-  info: "bg-sky-500 text-white",
+  neutral: "bg-secondary text-secondary-contrast",
+  brand: "bg-primary text-primary-foreground",
+  success: "bg-success text-success-contrast",
+  warning: "bg-warning text-warning-contrast",
+  danger: "bg-danger text-danger-contrast",
+  info: "bg-info text-info-contrast",
 };
 
 const bubbleSize: Record<BadgeSize, string> = {
-  sm: "h-4 min-w-4 px-1 text-[9px]",
-  md: "h-5 min-w-5 px-1.5 text-[10px]",
+  sm: "h-4 min-w-4 px-1 ui-micro",
+  md: "h-5 min-w-5 px-1.5 ui-micro",
   lg: "h-6 min-w-6 px-2 text-xs",
 };
 
 const dotSize: Record<BadgeSize, string> = {
-  sm: "h-1.5 w-1.5",
-  md: "h-2 w-2",
-  lg: "h-2.5 w-2.5",
+  sm: "size-1.5",
+  md: "size-2",
+  lg: "size-2.5",
 };
 
-const bubbleAnchored = "absolute right-0 top-0 -translate-y-1/2 translate-x-1/2";
+const bubbleAnchored = "absolute end-0 top-0 -translate-y-1/2 ltr:translate-x-1/2 rtl:-translate-x-1/2";
 
 export interface BadgeProps
   extends Omit<HTMLAttributes<HTMLSpanElement>, "content">,
@@ -91,7 +91,7 @@ export function Badge({
     <span
       aria-hidden="true"
       className={cn(
-        "rounded-full ring-2 ring-white dark:ring-sm-900",
+        "rounded-full ring-2 ring-surface",
         dotSize[size],
         tone,
         anchored && bubbleAnchored
@@ -100,7 +100,7 @@ export function Badge({
   ) : (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-full font-semibold leading-none tabular-nums ring-2 ring-white dark:ring-sm-900",
+        "inline-flex items-center justify-center rounded-full font-semibold leading-none tabular-nums ring-2 ring-surface",
         bubbleSize[size],
         tone,
         anchored && bubbleAnchored

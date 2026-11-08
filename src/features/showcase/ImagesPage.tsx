@@ -10,7 +10,7 @@ function svgSrc(hue: string): string {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="mb-3 text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -32,7 +32,7 @@ export default function ImagesPage() {
             ].map((v) => (
               <div key={v.label} className="flex flex-col gap-2">
                 <Image src={svgSrc("#f59e0b")} alt={v.label} rounded={v.rounded} />
-                <span className="text-xs text-sm-400">{v.label}</span>
+                <span className="text-xs text-subtle-foreground">{v.label}</span>
               </div>
             ))}
           </CardContent>
@@ -48,10 +48,10 @@ export default function ImagesPage() {
               { label: "Fill", fit: "fill" as const },
             ].map((v) => (
               <div key={v.label} className="flex flex-col gap-2">
-                <div className="h-40 overflow-hidden rounded-lg border border-sm-200 dark:border-sm-800">
+                <div className="h-40 overflow-hidden rounded-lg border border-border">
                   <Image src={svgSrc("#6366f1")} alt={v.label} rounded="none" fit={v.fit} className="h-40" />
                 </div>
-                <span className="text-xs text-sm-400">{v.label}</span>
+                <span className="text-xs text-subtle-foreground">{v.label}</span>
               </div>
             ))}
           </CardContent>
@@ -69,7 +69,7 @@ export default function ImagesPage() {
             ].map((v) => (
               <div key={v.label} className="flex flex-col gap-2">
                 <Image src={svgSrc("#14b8a6")} alt={v.label} ratio={v.ratio} />
-                <span className="text-xs text-sm-400">{v.label}</span>
+                <span className="text-xs text-subtle-foreground">{v.label}</span>
               </div>
             ))}
           </CardContent>

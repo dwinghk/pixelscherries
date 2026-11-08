@@ -20,18 +20,36 @@ const WEEKDAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const WEEKDAYS_LONG = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const eventChip: Record<ControlTone, string> = {
-  brand: "bg-primary-soft text-[color:var(--acc-2)]",
-  success: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
-  warning: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  danger: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-  info: "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
-  neutral: "bg-sm-100 text-sm-600 dark:bg-sm-800 dark:text-sm-300",
+  brand: "bg-primary-soft text-primary-text",
+  success: "bg-success-soft text-success-foreground",
+  warning: "bg-warning-soft text-warning-foreground",
+  danger: "bg-danger-soft text-danger-foreground",
+  info: "bg-info-soft text-info-foreground",
+  neutral: "bg-surface-muted text-muted-foreground",
+};
+
+const eventDot: Record<ControlTone, string> = {
+  brand: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  info: "bg-info",
+  neutral: "bg-subtle-foreground",
 };
 
 export interface CalendarEvent {
   id?: string;
   date: Date;
   title: string;
+  /** Optional display time, e.g. "09:00". */
+  time?: string;
+  endTime?: string;
+  allDay?: boolean;
+  category?: string;
+  location?: string;
+  description?: string;
+  repeat?: string;
+  attendees?: string[];
   color?: ControlTone;
 }
 
@@ -93,18 +111,18 @@ export function Calendar({
             type="button"
             aria-label="Previous month"
             onClick={() => moveMonth(-1)}
-            className="rounded-md p-1.5 text-sm-500 hover:bg-sm-100 dark:text-sm-400 dark:hover:bg-sm-800"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-surface-muted"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="size-4 rtl:rotate-180" />
           </button>
-          <span className="text-sm font-semibold text-sm-900 dark:text-sm-100">{format(viewMonth, "MMMM yyyy")}</span>
+          <span className="text-sm font-semibold text-foreground">{format(viewMonth, "MMMM yyyy")}</span>
           <button
             type="button"
             aria-label="Next month"
             onClick={() => moveMonth(1)}
-            className="rounded-md p-1.5 text-sm-500 hover:bg-sm-100 dark:text-sm-400 dark:hover:bg-sm-800"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-surface-muted"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4 rtl:rotate-180" />
           </button>
         </div>
       )}
@@ -113,7 +131,7 @@ export function Calendar({
         className={cn(
           "grid grid-cols-7",
           large
-            ? "overflow-hidden rounded-lg border-l border-t border-sm-200 dark:border-sm-800"
+            ? "overflow-hidden rounded-lg border-s border-t border-border"
             : "gap-1"
         )}
       >
@@ -123,8 +141,8 @@ export function Calendar({
             className={cn(
               "flex items-center justify-center",
               large
-                ? "h-10 border-b border-r border-sm-200 bg-sm-50 text-xs font-semibold uppercase tracking-wide text-sm-500 dark:border-sm-800 dark:bg-sm-800/50 dark:text-sm-400"
-                : "h-8 text-[11px] font-medium text-sm-400"
+                ? "h-10 border-b border-e border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                : "h-8 ui-micro font-medium text-subtle-foreground"
             )}
           >
             {weekday}
@@ -154,13 +172,13 @@ export function Calendar({
               }}
               className={cn(
                 large
-                  ? "flex min-h-28 w-full flex-col items-start gap-1 border-b border-r border-sm-200 p-1.5 text-left transition-colors hover:bg-sm-50 dark:border-sm-800 dark:hover:bg-sm-800/50"
-                  : "flex h-8 w-8 items-center justify-center rounded-md text-sm tabular-nums transition-colors hover:bg-sm-100 dark:hover:bg-sm-800",
-                !large && (outside ? "text-sm-300 dark:text-sm-600" : "text-sm-700 dark:text-sm-200"),
-                !large && isToday(day) && !active && "ring-1 ring-[var(--acc-1)]",
-                !large && active && "bg-[var(--acc-1)] text-white hover:bg-[var(--acc-1)]",
-                large && outside && "bg-sm-50/60 dark:bg-sm-950/30",
-                large && active && "bg-primary-soft/30 dark:bg-primary-soft/10",
+                  ? "flex min-h-[76px] w-full flex-col items-start gap-1 border-b border-e border-border p-1 text-start transition-colors hover:bg-surface-subtle sm:min-h-28 sm:p-1.5"
+                  : "flex size-8 items-center justify-center rounded-md text-sm tabular-nums transition-colors hover:bg-surface-muted",
+                !large && (outside ? "text-subtle-foreground" : "text-foreground"),
+                !large && isToday(day) && !active && "ring-1 ring-primary",
+                !large && active && "bg-primary text-primary-foreground hover:bg-primary",
+                large && outside && "bg-surface-subtle/60",
+                large && active && "bg-primary-soft/30",
                 disabled && "pointer-events-none opacity-40"
               )}
             >
@@ -168,10 +186,10 @@ export function Calendar({
                 <>
                   <span
                     className={cn(
-                      "inline-flex h-7 w-7 items-center justify-center rounded-full text-sm tabular-nums",
-                      outside ? "text-sm-300 dark:text-sm-600" : "text-sm-700 dark:text-sm-200",
-                      isToday(day) && !active && "ring-1 ring-[var(--acc-1)]",
-                      active && "bg-[var(--acc-1)] text-white"
+                      "inline-flex size-7 items-center justify-center rounded-full text-sm tabular-nums",
+                      outside ? "text-subtle-foreground" : "text-foreground",
+                      isToday(day) && !active && "ring-1 ring-primary",
+                      active && "bg-primary text-primary-foreground"
                     )}
                   >
                     {format(day, "d")}
@@ -179,8 +197,9 @@ export function Calendar({
                   {dayEvents.slice(0, 2).map((event, index) => (
                     <span
                       key={event.id ?? `${event.title}-${index}`}
+                      dir="auto"
                       className={cn(
-                        "w-full truncate rounded px-1.5 py-0.5 text-[11px] font-medium",
+                        "hidden w-full truncate rounded px-1.5 py-0.5 ui-micro font-medium sm:block",
                         eventChip[event.color ?? "brand"]
                       )}
                     >
@@ -188,8 +207,18 @@ export function Calendar({
                     </span>
                   ))}
                   {dayEvents.length > 2 && (
-                    <span className="text-[10px] font-medium text-sm-400">+{dayEvents.length - 2} more</span>
+                    <span className="hidden ui-micro font-medium text-subtle-foreground sm:inline">
+                      +{dayEvents.length - 2} more
+                    </span>
                   )}
+                  <span className="mt-auto flex flex-wrap gap-1 pt-1 sm:hidden">
+                    {dayEvents.slice(0, 4).map((event, index) => (
+                      <span
+                        key={event.id ?? `${event.title}-dot-${index}`}
+                        className={cn("size-1.5 rounded-full", eventDot[event.color ?? "brand"])}
+                      />
+                    ))}
+                  </span>
                 </>
               ) : (
                 format(day, "d")

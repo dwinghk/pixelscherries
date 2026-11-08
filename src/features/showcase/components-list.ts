@@ -4,6 +4,8 @@ export interface ComponentListItem {
 }
 
 export const componentList: ComponentListItem[] = [
+  { id: "colors", label: "Colors" },
+  { id: "typography", label: "Typography" },
   { id: "issues", label: "Issues" },
   { id: "text-editor", label: "Text Editor" },
   { id: "alerts", label: "Alerts" },

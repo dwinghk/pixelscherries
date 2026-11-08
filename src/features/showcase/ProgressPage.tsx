@@ -15,8 +15,8 @@ const toneValues = [72, 45, 88, 30, 60, 55];
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
-      {description && <p className="mt-0.5 mb-3 text-xs text-sm-400">{description}</p>}
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      {description && <p className="mt-0.5 mb-3 text-xs text-subtle-foreground">{description}</p>}
       {!description && <div className="mb-3" />}
       {children}
     </div>
@@ -72,7 +72,7 @@ export default function ProgressPage() {
             <CircularProgress value={45} size={64} color="success" />
             <CircularProgress value={88} color="warning" />
             <CircularProgress value={30} color="info" />
-            <CircularProgress value={60} strokeColor="var(--acc-2)" />
+            <CircularProgress value={60} strokeColor="var(--color-chart-2)" />
           </CardContent>
         </Card>
       </Section>
@@ -108,7 +108,7 @@ export default function ProgressPage() {
           <CardContent className="grid grid-cols-1 gap-6 p-5 md:grid-cols-2">
             <div className="space-y-5">
               <div className="flex items-center gap-3">
-                <Skeleton className="h-12 w-12 rounded-full" />
+                <Skeleton className="size-12 rounded-full" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-1/2" />
                   <Skeleton className="h-4 w-1/3" />
@@ -117,7 +117,7 @@ export default function ProgressPage() {
               <div className="space-y-2">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="size-4/5" />
               </div>
             </div>
             <Skeleton className="h-36 w-full rounded-lg" />

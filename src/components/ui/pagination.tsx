@@ -33,7 +33,7 @@ function getPages(current: number, total: number, siblings: number): (number | "
 export function Pagination({ page, pageSize, total, onPageChange, size = "md", siblings = 1, showEdges = false }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const btn = cn(
-    "inline-flex items-center justify-center rounded-md text-sm-500 transition-colors hover:bg-sm-100 disabled:opacity-40 disabled:pointer-events-none dark:text-sm-300 dark:hover:bg-sm-800",
+    "inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted disabled:opacity-40 disabled:pointer-events-none",
     sizeMap[size]
   );
 
@@ -46,7 +46,7 @@ export function Pagination({ page, pageSize, total, onPageChange, size = "md", s
           onClick={() => onPageChange(1)}
           aria-label="First page"
         >
-          <ChevronsLeft className="h-4 w-4" />
+          <ChevronsLeft className="size-4 rtl:rotate-180" />
         </button>
       )}
       <button
@@ -55,19 +55,19 @@ export function Pagination({ page, pageSize, total, onPageChange, size = "md", s
         onClick={() => onPageChange(page - 1)}
         aria-label="Previous"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="size-4 rtl:rotate-180" />
       </button>
 
       {getPages(page, pages, siblings).map((p, i) =>
         p === "l" || p === "r" ? (
-          <span key={`${p}-${i}`} className="px-1 text-sm-400">…</span>
+          <span key={`${p}-${i}`} className="px-1 text-subtle-foreground">…</span>
         ) : (
           <button
             key={p}
             onClick={() => onPageChange(p)}
             className={cn(
               btn,
-              p === page && "bg-brand font-semibold text-white hover:bg-brand"
+              p === page && "bg-brand font-semibold text-primary-foreground hover:bg-brand"
             )}
           >
             {p}
@@ -81,7 +81,7 @@ export function Pagination({ page, pageSize, total, onPageChange, size = "md", s
         onClick={() => onPageChange(page + 1)}
         aria-label="Next"
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="size-4 rtl:rotate-180" />
       </button>
       {showEdges && (
         <button
@@ -90,7 +90,7 @@ export function Pagination({ page, pageSize, total, onPageChange, size = "md", s
           onClick={() => onPageChange(pages)}
           aria-label="Last page"
         >
-          <ChevronsRight className="h-4 w-4" />
+          <ChevronsRight className="size-4 rtl:rotate-180" />
         </button>
       )}
     </div>

@@ -7,14 +7,14 @@ export interface SpinnerProps {
 }
 
 const sizeMap = {
-  sm: "h-4 w-4 border-2",
-  md: "h-5 w-5 border-2",
-  lg: "h-8 w-8 border-[3px]",
+  sm: "size-4 border-2",
+  md: "size-5 border-2",
+  lg: "size-8 border-[3px]",
 };
 
 const colorMap = {
-  brand: "border-sm-300 border-t-[var(--acc-1)]",
-  neutral: "border-sm-300 border-t-sm-600",
+  brand: "border-border-strong border-t-primary",
+  neutral: "border-border-strong border-t-secondary",
   white: "border-white/30 border-t-white",
 };
 

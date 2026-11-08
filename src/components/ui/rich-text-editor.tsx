@@ -41,8 +41,8 @@ function ToolButton({
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-sm-600 transition-colors hover:bg-sm-200 dark:text-sm-300 dark:hover:bg-sm-700",
-        pressed && "bg-sm-200 text-sm-900 dark:bg-sm-700 dark:text-sm-100"
+        "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-muted-foreground transition-colors hover:bg-border",
+        pressed && "bg-border text-foreground"
       )}
     >
       {children}
@@ -51,7 +51,7 @@ function ToolButton({
 }
 
 function Divider() {
-  return <span className="mx-1 h-5 w-px bg-sm-200 dark:bg-sm-700" aria-hidden="true" />;
+  return <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />;
 }
 
 export function RichTextEditor({
@@ -117,11 +117,11 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-sm-200 bg-white dark:border-sm-700 dark:bg-sm-900",
+        "overflow-hidden rounded-lg border border-border bg-surface",
         className
       )}
     >
-      <div className="flex flex-wrap items-center gap-1 border-b border-sm-200 bg-sm-50 px-2 py-1.5 dark:border-sm-700 dark:bg-sm-800/50">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border bg-surface-subtle px-2 py-1.5">
         <ToolButton label="Paragraph" onClick={() => exec("formatBlock", "p")}>
           <span className="text-xs font-semibold">P</span>
         </ToolButton>
@@ -135,16 +135,16 @@ export function RichTextEditor({
         <Divider />
 
         <ToolButton label="Bold" pressed={active.bold} onClick={() => exec("bold")}>
-          <Bold className="h-4 w-4" />
+          <Bold className="size-4" />
         </ToolButton>
         <ToolButton label="Italic" pressed={active.italic} onClick={() => exec("italic")}>
-          <Italic className="h-4 w-4" />
+          <Italic className="size-4" />
         </ToolButton>
         <ToolButton label="Underline" pressed={active.underline} onClick={() => exec("underline")}>
-          <Underline className="h-4 w-4" />
+          <Underline className="size-4" />
         </ToolButton>
         <ToolButton label="Strikethrough" pressed={active.strikeThrough} onClick={() => exec("strikeThrough")}>
-          <Strikethrough className="h-4 w-4" />
+          <Strikethrough className="size-4" />
         </ToolButton>
 
         <Divider />
@@ -154,38 +154,38 @@ export function RichTextEditor({
           pressed={active.insertUnorderedList}
           onClick={() => exec("insertUnorderedList")}
         >
-          <List className="h-4 w-4" />
+          <List className="size-4" />
         </ToolButton>
         <ToolButton
           label="Numbered list"
           pressed={active.insertOrderedList}
           onClick={() => exec("insertOrderedList")}
         >
-          <ListOrdered className="h-4 w-4" />
+          <ListOrdered className="size-4" />
         </ToolButton>
 
         <Divider />
 
         <ToolButton label="Link" onClick={addLink}>
-          <Link2 className="h-4 w-4" />
+          <Link2 className="size-4" />
         </ToolButton>
 
         <Divider />
 
         <ToolButton label="Undo" onClick={() => exec("undo")}>
-          <Undo2 className="h-4 w-4" />
+          <Undo2 className="size-4 rtl:-scale-x-100" />
         </ToolButton>
         <ToolButton label="Redo" onClick={() => exec("redo")}>
-          <Redo2 className="h-4 w-4" />
+          <Redo2 className="size-4 rtl:-scale-x-100" />
         </ToolButton>
         <ToolButton label="Clear" onClick={clear}>
-          <Eraser className="h-4 w-4" />
+          <Eraser className="size-4" />
         </ToolButton>
       </div>
 
       <div className="relative">
         {empty && (
-          <span className="pointer-events-none absolute left-4 top-4 text-sm text-sm-400">{placeholder}</span>
+          <span className="pointer-events-none absolute start-4 top-4 text-sm text-subtle-foreground">{placeholder}</span>
         )}
         <div
           ref={editorRef}
@@ -195,7 +195,7 @@ export function RichTextEditor({
           contentEditable
           suppressContentEditableWarning
           onInput={sync}
-          className="rte-content min-h-48 w-full px-4 py-4 text-sm text-sm-900 outline-none dark:text-sm-100"
+          className="rte-content prose max-w-none min-h-48 w-full px-4 py-4 text-foreground outline-none"
         />
       </div>
     </div>

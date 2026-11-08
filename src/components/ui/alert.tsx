@@ -7,30 +7,28 @@ export type AlertAppearance = "soft" | "solid" | "outline";
 // Full class strings (never concatenated) so Tailwind's scanner emits every rule.
 const appearanceClasses: Record<AlertAppearance, Record<AlertTone, string>> = {
   soft: {
-    brand: "border-primary-soft bg-primary-soft text-[color:var(--acc-2)]",
-    success:
-      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-200",
-    warning:
-      "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
-    danger: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
-    info: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200",
-    neutral: "border-sm-200 bg-sm-100 text-sm-700 dark:border-sm-700 dark:bg-sm-800 dark:text-sm-300",
+    brand: "border-primary-soft bg-primary-soft text-primary-text",
+    success: "border-success/30 bg-success-soft text-success-foreground",
+    warning: "border-warning/30 bg-warning-soft text-warning-foreground",
+    danger: "border-danger/30 bg-danger-soft text-danger-foreground",
+    info: "border-info/30 bg-info-soft text-info-foreground",
+    neutral: "border-border bg-surface-muted text-muted-foreground",
   },
   solid: {
-    brand: "border-transparent bg-[var(--acc-1)] text-white",
-    success: "border-transparent bg-green-500 text-white dark:bg-green-600",
-    warning: "border-transparent bg-amber-500 text-white dark:bg-amber-600",
-    danger: "border-transparent bg-red-500 text-white dark:bg-red-600",
-    info: "border-transparent bg-sky-500 text-white dark:bg-sky-600",
-    neutral: "border-transparent bg-sm-700 text-white dark:bg-sm-600",
+    brand: "border-transparent bg-primary text-primary-foreground",
+    success: "border-transparent bg-success text-success-contrast",
+    warning: "border-transparent bg-warning text-warning-contrast",
+    danger: "border-transparent bg-danger text-danger-contrast",
+    info: "border-transparent bg-info text-info-contrast",
+    neutral: "border-transparent bg-secondary text-secondary-contrast",
   },
   outline: {
-    brand: "border-[var(--acc-1)] bg-transparent text-[color:var(--acc-2)]",
-    success: "border-green-500 bg-transparent text-green-600 dark:text-green-400",
-    warning: "border-amber-500 bg-transparent text-amber-600 dark:text-amber-400",
-    danger: "border-red-500 bg-transparent text-red-600 dark:text-red-400",
-    info: "border-sky-500 bg-transparent text-sky-600 dark:text-sky-400",
-    neutral: "border-sm-400 bg-transparent text-sm-600 dark:text-sm-300",
+    brand: "border-primary bg-transparent text-primary-text",
+    success: "border-success bg-transparent text-success-foreground",
+    warning: "border-warning bg-transparent text-warning-foreground",
+    danger: "border-danger bg-transparent text-danger-foreground",
+    info: "border-info bg-transparent text-info-foreground",
+    neutral: "border-border-strong bg-transparent text-muted-foreground",
   },
 };
 

@@ -10,7 +10,7 @@ import { IconButton } from "@/components/ui/icon-button";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="mb-3 text-sm font-semibold text-sm-900 dark:text-sm-100">{title}</h3>
+      <h3 className="mb-3 text-sm font-semibold text-foreground">{title}</h3>
       {children}
     </div>
   );
@@ -45,7 +45,7 @@ function BasicTable() {
           <TBody>
             {users.map((u) => (
               <TRow key={u.id}>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{u.name}</Td>
+                <Td className="font-medium text-foreground">{u.name}</Td>
                 <Td>{u.role}</Td>
                 <Td><Badge variant={statusVariant[u.status]}>{u.status}</Badge></Td>
               </TRow>
@@ -75,7 +75,7 @@ function TableWithAvatars() {
                 <Td>
                   <div className="flex items-center gap-3">
                     <Avatar name={u.name} size="sm" />
-                    <span className="font-medium text-sm-900 dark:text-sm-100">{u.name}</span>
+                    <span className="font-medium text-foreground">{u.name}</span>
                   </div>
                 </Td>
                 <Td>{u.role}</Td>
@@ -109,11 +109,11 @@ function TableWithProgress() {
           <TBody>
             {projects.map((p) => (
               <TRow key={p.id}>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{p.name}</Td>
+                <Td className="font-medium text-foreground">{p.name}</Td>
                 <Td>
                   <div className="flex items-center gap-3">
                     <Progress value={p.progress} size="sm" />
-                    <span className="w-9 text-right text-xs text-sm-400">{p.progress}%</span>
+                    <span className="w-9 text-end text-xs text-subtle-foreground">{p.progress}%</span>
                   </div>
                 </Td>
               </TRow>
@@ -140,11 +140,11 @@ function TableWithActions() {
           <TBody>
             {users.map((u) => (
               <TRow key={u.id}>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{u.name}</Td>
+                <Td className="font-medium text-foreground">{u.name}</Td>
                 <Td>
                   <div className="flex items-center gap-1">
-                    <IconButton aria-label="Edit"><Pencil className="h-4 w-4" /></IconButton>
-                    <IconButton aria-label="Delete"><Trash2 className="h-4 w-4" /></IconButton>
+                    <IconButton aria-label="Edit"><Pencil className="size-4" /></IconButton>
+                    <IconButton aria-label="Delete"><Trash2 className="size-4" /></IconButton>
                   </div>
                 </Td>
               </TRow>
@@ -169,11 +169,11 @@ function StripedTable() {
               <Th>Role</Th>
             </tr>
           </THead>
-          <TBody className="[&>tr:nth-child(odd)]:bg-sm-50 dark:[&>tr:nth-child(odd)]:bg-sm-800/30">
+          <TBody className="[&>tr:nth-child(odd)]:bg-surface-subtle">
             {users.map((u, i) => (
               <TRow key={u.id}>
                 <Td>{i + 1}</Td>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{u.name}</Td>
+                <Td className="font-medium text-foreground">{u.name}</Td>
                 <Td>{u.role}</Td>
               </TRow>
             ))}
@@ -189,7 +189,7 @@ function BorderedTable() {
     <Card>
       <CardHeader><CardTitle>Bordered</CardTitle></CardHeader>
       <CardContent>
-        <Table className="border border-sm-200 dark:border-sm-800 [&_th]:border [&_td]:border [&_th]:border-sm-200 [&_td]:border-sm-100 dark:[&_th]:border-sm-800 dark:[&_td]:border-sm-800">
+        <Table className="border border-border [&_th]:border [&_td]:border [&_th]:border-border [&_td]:border-border">
           <THead>
             <tr>
               <Th>Name</Th>
@@ -199,7 +199,7 @@ function BorderedTable() {
           <TBody>
             {users.slice(0, 3).map((u) => (
               <TRow key={u.id}>
-                <Td className="font-medium text-sm-900 dark:text-sm-100">{u.name}</Td>
+                <Td className="font-medium text-foreground">{u.name}</Td>
                 <Td>{u.role}</Td>
               </TRow>
             ))}

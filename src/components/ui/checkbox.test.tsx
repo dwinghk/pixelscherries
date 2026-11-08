@@ -12,26 +12,26 @@ describe("Checkbox", () => {
   it("fills with the brand colour when checked", () => {
     render(<Checkbox defaultChecked aria-label="Accept" />);
 
-    expect(screen.getByRole("checkbox").className).toContain("data-[state=checked]:bg-[var(--acc-1)]");
+    expect(screen.getByRole("checkbox").className).toContain("data-[state=checked]:bg-primary");
   });
 
   it("fills with a named colour when checked", () => {
     render(<Checkbox defaultChecked color="success" aria-label="Accept" />);
 
-    expect(screen.getByRole("checkbox").className).toContain("data-[state=checked]:bg-green-500");
+    expect(screen.getByRole("checkbox").className).toContain("data-[state=checked]:bg-success");
   });
 
   it("supports sizes", () => {
     render(<Checkbox size="lg" aria-label="Accept" />);
 
-    expect(screen.getByRole("checkbox").className).toContain("h-5 w-5");
+    expect(screen.getByRole("checkbox").className).toContain("size-5");
   });
 
   it("exposes the indeterminate state with a minus glyph", () => {
     const { container } = render(<Checkbox checked="indeterminate" aria-label="Partial" />);
 
     expect(screen.getByRole("checkbox")).toHaveAttribute("aria-checked", "mixed");
-    expect(screen.getByRole("checkbox").className).toContain("data-[state=indeterminate]:bg-[var(--acc-1)]");
+    expect(screen.getByRole("checkbox").className).toContain("data-[state=indeterminate]:bg-primary");
     expect(container.querySelector(".lucide-minus")).toBeTruthy();
   });
 

@@ -6,7 +6,7 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTM
     <button
       ref={ref}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm-600 transition-colors hover:bg-sm-100 dark:text-sm-300 dark:hover:bg-sm-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-40",
+        "inline-flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-40",
         className
       )}
       {...props}

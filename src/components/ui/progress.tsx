@@ -9,21 +9,21 @@ export type ProgressSize = "sm" | "md" | "lg";
 export type ProgressLabelPosition = "outside" | "inside";
 
 const toneBar: Record<ProgressTone, string> = {
-  brand: "bg-[var(--acc-1)]",
-  success: "bg-green-500 dark:bg-green-400",
-  warning: "bg-amber-500 dark:bg-amber-400",
-  danger: "bg-red-500 dark:bg-red-400",
-  info: "bg-sky-500 dark:bg-sky-400",
-  neutral: "bg-sm-500 dark:bg-sm-400",
+  brand: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  info: "bg-info",
+  neutral: "bg-secondary",
 };
 
 const toneStroke: Record<ProgressTone, string> = {
-  brand: "stroke-[var(--acc-1)]",
-  success: "stroke-green-500 dark:stroke-green-400",
-  warning: "stroke-amber-500 dark:stroke-amber-400",
-  danger: "stroke-red-500 dark:stroke-red-400",
-  info: "stroke-sky-500 dark:stroke-sky-400",
-  neutral: "stroke-sm-500 dark:stroke-sm-400",
+  brand: "stroke-primary",
+  success: "stroke-success",
+  warning: "stroke-warning",
+  danger: "stroke-danger",
+  info: "stroke-info",
+  neutral: "stroke-secondary",
 };
 
 const sizeTrack: Record<ProgressSize, string> = {
@@ -32,8 +32,8 @@ const sizeTrack: Record<ProgressSize, string> = {
   lg: "h-5",
 };
 
-const trackTone = "bg-sm-200 dark:bg-sm-800";
-const ringTrackTone = "stroke-sm-200 dark:stroke-sm-800";
+const trackTone = "bg-border";
+const ringTrackTone = "stroke-border";
 
 function clampPct(value: number, max: number) {
   if (!(max > 0)) return 0;
@@ -104,8 +104,8 @@ export function Progress({
         {inside && (
           <span
             className={cn(
-              "absolute inset-y-0 right-2 flex items-center text-[10px] font-semibold tabular-nums",
-              pct >= 88 ? "text-white/95" : "text-sm-500 dark:text-sm-400"
+              "absolute inset-y-0 end-2 flex items-center ui-micro font-semibold tabular-nums",
+              pct >= 88 ? "text-primary-foreground/95" : "text-muted-foreground"
             )}
           >
             {Math.round(pct)}%
@@ -113,7 +113,7 @@ export function Progress({
         )}
       </div>
       {outside && (
-        <span className="w-9 shrink-0 text-right text-xs font-medium tabular-nums text-sm-500 dark:text-sm-400">
+        <span className="w-9 shrink-0 text-end text-xs font-medium tabular-nums text-muted-foreground">
           {Math.round(pct)}%
         </span>
       )}
@@ -190,8 +190,8 @@ export function CircularProgress({
       {showLabel && (
         <span
           className={cn(
-            "absolute inset-0 flex items-center justify-center font-semibold tabular-nums text-sm-900 dark:text-sm-100",
-            size <= 48 ? "text-[10px]" : size <= 72 ? "text-xs" : "text-sm"
+            "absolute inset-0 flex items-center justify-center font-semibold tabular-nums text-foreground",
+            size <= 48 ? "ui-micro" : size <= 72 ? "text-xs" : "text-sm"
           )}
         >
           {Math.round(pct)}%
@@ -251,14 +251,14 @@ export function ProgressSegments({
           {segments.map((segment, index) => (
             <span
               key={segment.label ?? index}
-              className="inline-flex items-center gap-1.5 text-xs text-sm-500 dark:text-sm-400"
+              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "h-2 w-2 shrink-0 rounded-full",
+                  "size-2 shrink-0 rounded-full",
                   segment.unfilled
-                    ? "ring-1 ring-sm-300 dark:ring-sm-700"
+                    ? "ring-1 ring-border-strong"
                     : toneBar[segment.color ?? "brand"]
                 )}
               />
@@ -294,25 +294,25 @@ export function ProgressSteps({ steps, current, className, "aria-label": ariaLab
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 rounded-full",
-                  index <= current ? toneBar.brand : "bg-sm-200 dark:bg-sm-800"
+                  "absolute end-1/2 top-4 h-0.5 w-full -translate-y-1/2 rounded-full",
+                  index <= current ? toneBar.brand : "bg-border"
                 )}
               />
             )}
             <span
               className={cn(
-                "relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold transition-colors",
-                done && cn(toneBar.brand, "text-white"),
-                active && "border-2 border-[var(--acc-1)] bg-white text-[var(--acc-1)] dark:bg-sm-900",
-                !done && !active && "border border-sm-200 bg-white text-sm-400 dark:border-sm-700 dark:bg-sm-900"
+                "relative z-10 flex size-8 items-center justify-center rounded-full text-xs font-semibold transition-colors",
+                done && cn(toneBar.brand, "text-primary-foreground"),
+                active && "border-2 border-primary bg-surface text-primary-text",
+                !done && !active && "border border-border bg-surface text-subtle-foreground"
               )}
             >
-              {done ? <Check className="h-4 w-4" /> : index + 1}
+              {done ? <Check className="size-4" /> : index + 1}
             </span>
             <span
               className={cn(
-                "text-center text-[11px] font-medium",
-                active ? "text-sm-900 dark:text-sm-100" : "text-sm-500 dark:text-sm-400"
+                "text-center ui-micro font-medium",
+                active ? "text-foreground" : "text-muted-foreground"
               )}
               aria-current={active ? "step" : undefined}
             >

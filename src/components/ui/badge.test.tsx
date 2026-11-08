@@ -12,7 +12,7 @@ describe("Badge status pill", () => {
   it("defaults to the neutral variant", () => {
     render(<Badge>Idle</Badge>);
 
-    expect(screen.getByText("Idle").className).toContain("bg-sm-100");
+    expect(screen.getByText("Idle").className).toContain("bg-surface-muted");
   });
 });
 
