@@ -68,6 +68,7 @@ function shopTime(now: Date, hour: number, minute = 0): Date {
 
 export function buildTodaySummary(user: User, now: Date = new Date()): TodaySummary {
   const isStaff = user.role === "staff";
+  const ownStaffId = user.staffId;
 
   const allAppointments: ScheduleEntry[] = [
     {
@@ -126,10 +127,10 @@ export function buildTodaySummary(user: User, now: Date = new Date()): TodaySumm
   ];
 
   const appointments = isStaff
-    ? allAppointments.filter((entry) => entry.staffId === STAFF_MEI)
+    ? allAppointments.filter((entry) => entry.staffId === ownStaffId)
     : allAppointments;
   const waiting = isStaff
-    ? allWaiting.filter((entry) => entry.createdByStaffId === STAFF_MEI)
+    ? allWaiting.filter((entry) => entry.createdByStaffId === ownStaffId)
     : allWaiting;
 
   const activities: ActivityEntry[] = [

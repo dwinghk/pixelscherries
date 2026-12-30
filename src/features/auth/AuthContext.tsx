@@ -26,6 +26,7 @@ export function isUser(value: unknown): value is User {
     typeof candidate.email === "string" &&
     typeof candidate.businessName === "string" &&
     (candidate.businessId === null || typeof candidate.businessId === "string") &&
+    (candidate.staffId === null || typeof candidate.staffId === "string") &&
     typeof candidate.role === "string" &&
     ROLES.includes(candidate.role as Role)
   );

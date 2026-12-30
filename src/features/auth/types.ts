@@ -7,4 +7,6 @@ export interface User {
   role: Role;
   businessId: string | null;
   businessName: string;
+  /** Therapist profile id for staff logins; null for accounts without a schedule. */
+  staffId: string | null;
 }

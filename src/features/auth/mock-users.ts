@@ -11,6 +11,7 @@ export const DEMO_USERS: User[] = [
     role: "shop_admin",
     businessId: "biz_serenity",
     businessName: "Serenity Massage",
+    staffId: null,
   },
   {
     id: "usr_mei",
@@ -19,6 +20,7 @@ export const DEMO_USERS: User[] = [
     role: "staff",
     businessId: "biz_serenity",
     businessName: "Serenity Massage",
+    staffId: "staff_mei",
   },
   {
     id: "usr_kelvin",
@@ -27,6 +29,7 @@ export const DEMO_USERS: User[] = [
     role: "super_admin",
     businessId: null,
     businessName: "BookingSys",
+    staffId: null,
   },
 ];
 

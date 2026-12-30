@@ -8,7 +8,7 @@ import { initI18n } from "@/i18n";
 import { storage } from "@/lib/storage";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { demoUserByRole } from "@/features/auth/mock-users";
-import type { Role } from "@/features/auth/types";
+import type { Role, User } from "@/features/auth/types";
 import TodayPage from "./TodayPage";
 
 beforeAll(async () => {
@@ -19,12 +19,12 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-function renderToday(role: Role) {
+function renderTodayAs(user: User) {
   return render(
     <ThemeProvider>
       <LocaleProvider>
         <ToastProvider>
-          <AuthProvider initialUser={demoUserByRole(role)!}>
+          <AuthProvider initialUser={user}>
             <MemoryRouter initialEntries={["/today"]}>
               <Routes>
                 <Route path="/today" element={<TodayPage />} />
@@ -35,6 +35,10 @@ function renderToday(role: Role) {
       </LocaleProvider>
     </ThemeProvider>
   );
+}
+
+function renderToday(role: Role) {
+  return renderTodayAs(demoUserByRole(role)!);
 }
 
 describe("TodayPage", () => {
@@ -76,5 +80,24 @@ describe("TodayPage", () => {
     expect(await screen.findByRole("heading", { name: "今日" })).toBeInTheDocument();
     expect(screen.getByText("今日預約")).toBeInTheDocument();
     expect(screen.getByText("今日行程")).toBeInTheDocument();
+  });
+
+  it("scopes staff to the signed-in therapist, not a fixed demo user", () => {
+    const ken: User = {
+      id: "usr_ken",
+      name: "Ken Ng",
+      email: "ken@serenity.hk",
+      role: "staff",
+      businessId: "biz_serenity",
+      businessName: "Serenity Massage",
+      staffId: "staff_ken",
+    };
+    renderTodayAs(ken);
+    const schedule = screen.getByTestId("today-schedule");
+    expect(within(schedule).getByText("Ben Chan")).toBeInTheDocument();
+    expect(within(schedule).queryByText("Anna Lee")).not.toBeInTheDocument();
+    const waiting = screen.getByTestId("today-waiting");
+    expect(within(waiting).getByText("Ethan Lam")).toBeInTheDocument();
+    expect(within(waiting).queryByText("Diana Ho")).not.toBeInTheDocument();
   });
 });
