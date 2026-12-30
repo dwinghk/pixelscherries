@@ -1,123 +1,177 @@
+import { useState } from "react";
+import { Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Chrome, Github, Facebook, Linkedin, Rocket, Briefcase, TrendingUp } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+import { useAuth } from "./AuthContext";
+import { DEMO_PASSWORD, DEMO_USERS } from "./mock-users";
+import { homeForRole } from "./roles";
+import type { Role } from "./types";
 
 const schema = z.object({
-  email: z.string().email("Invalid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  email: z.string().min(1, "auth.emailRequired").email("auth.emailInvalid"),
+  password: z.string().min(1, "auth.passwordRequired"),
 });
-type FormData = z.infer<typeof schema>;
 
-const features = [
-  { icon: Rocket, title: "Start journey with us.", text: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium." },
-  { icon: Briefcase, title: "Let's help to run your business.", text: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium." },
-  { icon: TrendingUp, title: "Change the quality of your business.", text: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium." },
-];
+type FormValues = z.infer<typeof schema>;
 
-const socials = [Chrome, Github, Facebook, Linkedin];
+const ROLE_LABEL_KEYS: Record<Role, string> = {
+  super_admin: "common.roleSuperAdmin",
+  shop_admin: "common.roleShopAdmin",
+  staff: "common.roleStaff",
+};
 
 export default function LoginPage() {
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({ resolver: zodResolver(schema) });
+  const { t } = useTranslation();
+  const { user, login } = useAuth();
+  const [serverError, setServerError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "", password: "" },
+  });
+
+  if (user) {
+    return <Navigate to={homeForRole(user.role)} replace />;
+  }
+
+  const onSubmit = handleSubmit(async (values) => {
+    setServerError(null);
+    const result = await login(values.email, values.password);
+    if (!result.ok) setServerError("auth.invalidCredentials");
+  });
+
+  const fillDemo = (email: string) => {
+    setServerError(null);
+    setValue("email", email, { shouldValidate: true });
+    setValue("password", DEMO_PASSWORD, { shouldValidate: true });
+  };
 
   return (
     <div className="flex min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      {/* Form */}
       <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12 lg:w-1/2 lg:flex-none">
         <div className="mx-auto w-full max-w-sm">
-          <div className="flex items-center gap-2">
-            <div className="size-9 rounded-lg bg-brand" />
-            <span className="text-lg font-semibold">COM Dashboard</span>
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-brand text-primary-foreground">
+              <CalendarCheck className="size-5" />
+            </div>
+            <span className="text-lg font-semibold text-foreground">{t("common.appName")}</span>
           </div>
 
-          <h1 className="mt-8 text-2xl font-bold text-foreground">Sign In</h1>
-          <p className="mt-1 text-sm text-subtle-foreground">Enter your email address and password to access account.</p>
+          <h1 className="mt-8 text-2xl font-bold text-foreground">{t("auth.signInTitle")}</h1>
+          <p className="mt-1 text-sm text-subtle-foreground">{t("auth.signInSubtitle")}</p>
 
-          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit(() => {})} noValidate>
+          <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+            {serverError && (
+              <Alert variant="danger" role="alert">
+                {t(serverError)}
+              </Alert>
+            )}
+
             <div className="flex flex-col gap-1.5">
               <label htmlFor="login-email" className="text-sm font-medium text-muted-foreground">
-                Email address
+                {t("auth.emailLabel")}
               </label>
               <Input
                 id="login-email"
-                placeholder="name@company.com"
+                type="email"
+                autoComplete="username"
+                placeholder={t("auth.emailPlaceholder")}
                 aria-invalid={errors.email ? true : undefined}
                 aria-describedby={errors.email ? "login-email-error" : undefined}
                 {...register("email")}
               />
-              {errors.email && (
-                <p id="login-email-error" role="alert" className="text-xs text-danger-foreground">
-                  {errors.email.message}
+              {errors.email?.message && (
+                <p id="login-email-error" className="text-xs text-danger-foreground">
+                  {t(errors.email.message)}
                 </p>
               )}
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="login-password" className="text-sm font-medium text-muted-foreground">
-                Password
+                {t("auth.passwordLabel")}
               </label>
               <Input
                 id="login-password"
                 type="password"
-                placeholder="••••••••"
+                autoComplete="current-password"
+                placeholder={t("auth.passwordPlaceholder")}
                 aria-invalid={errors.password ? true : undefined}
                 aria-describedby={errors.password ? "login-password-error" : undefined}
                 {...register("password")}
               />
-              {errors.password && (
-                <p id="login-password-error" role="alert" className="text-xs text-danger-foreground">
-                  {errors.password.message}
+              {errors.password?.message && (
+                <p id="login-password-error" className="text-xs text-danger-foreground">
+                  {t(errors.password.message)}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between">
-              <a href="#" className="text-sm text-primary-text hover:underline">Forgot your password?</a>
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-                <Checkbox defaultChecked />
-                Remember me
-              </label>
-            </div>
-
-            <Button type="submit" className="mt-2 w-full">Log In</Button>
+            <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
+              {isSubmitting ? t("auth.signingIn") : t("auth.signInButton")}
+            </Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wide text-subtle-foreground">
-            <span className="h-px flex-1 bg-border" />
-            Sign in with
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <div className="flex justify-center gap-3">
-            {socials.map((Icon, i) => (
-              <IconButton key={i} aria-label={`Sign in with ${Icon.name}`}>
-                <Icon className="size-5" />
-              </IconButton>
-            ))}
-          </div>
-
-          <p className="mt-6 text-center text-sm text-subtle-foreground">
-            Don't have an account?{" "}
-            <a href="#" className="font-medium text-primary-text hover:underline">Sign Up</a>
-          </p>
+          <Card className="mt-8">
+            <CardContent className="p-4">
+              <p className="text-sm font-semibold text-foreground">{t("auth.demoTitle")}</p>
+              <p className="mt-1 text-xs text-subtle-foreground">
+                {t("auth.demoHint", { password: DEMO_PASSWORD })}
+              </p>
+              <ul className="mt-3 flex flex-col gap-2">
+                {DEMO_USERS.map((account) => (
+                  <li
+                    key={account.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-subtle px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-foreground">
+                        {t(ROLE_LABEL_KEYS[account.role])}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">{account.email}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      aria-label={`${t("auth.useAccount")} ${t(ROLE_LABEL_KEYS[account.role])}`}
+                      onClick={() => fillDemo(account.email)}
+                    >
+                      {t("auth.useAccount")}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Brand panel */}
-      <div className="hidden flex-col justify-center gap-10 bg-brand p-12 lg:flex lg:w-1/2">
-        {features.map((f) => (
-          <div key={f.title}>
-            <div className="mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-primary-foreground/15 backdrop-blur-sm">
-              <f.icon className="size-5 text-primary-foreground" />
-            </div>
-            <h2 className="text-xl font-bold text-primary-foreground">{f.title}</h2>
-            <p className="mt-2 max-w-md text-sm text-primary-foreground/80">{f.text}</p>
+      <div className="relative hidden overflow-hidden bg-inverse-surface p-12 text-primary-foreground lg:flex lg:w-1/2 lg:flex-col lg:justify-between">
+        <div aria-hidden="true" className="absolute -end-24 -top-24 size-80 rounded-full bg-white/5 blur-3xl" />
+        <div aria-hidden="true" className="absolute -bottom-32 -start-20 size-96 rounded-full bg-white/5 blur-3xl" />
+        <div className="relative flex items-center gap-2.5">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-white/10">
+            <CalendarCheck className="size-5" />
           </div>
-        ))}
+          <span className="text-sm font-semibold">{t("common.appName")}</span>
+        </div>
+        <div className="relative max-w-md">
+          <h2 className="text-3xl font-bold leading-tight">{t("auth.workspacePanelTitle")}</h2>
+          <p className="mt-4 text-sm leading-relaxed text-inverse-muted">{t("auth.workspacePanelBody")}</p>
+        </div>
+        <p className="relative text-xs text-inverse-muted">{t("common.appName")}</p>
       </div>
     </div>
   );
