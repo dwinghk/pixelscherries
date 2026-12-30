@@ -164,4 +164,41 @@ describe("Inbox workspace", () => {
     expect(screen.getByRole("button", { name: "我的" })).toBeInTheDocument();
     expect(screen.getByText("選擇一個對話")).toBeInTheDocument();
   });
+
+  it("opens Anna's thread from Today's Open chat button", async () => {
+    const user = userEvent.setup();
+    seedSession("shop_admin");
+    renderApp("/today");
+
+    const openChatButtons = await screen.findAllByRole("button", { name: "Open chat" });
+    await user.click(openChatButtons[0]);
+    const thread = await screen.findByTestId("thread");
+    expect(within(thread).getByRole("heading", { name: "Anna Lee" })).toBeInTheDocument();
+    expect(
+      within(thread).getByText("Is 3pm still available for a 60-minute deep tissue?")
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a sent message when navigating to Today and back", async () => {
+    const user = userEvent.setup();
+    seedSession("staff");
+    renderApp("/inbox/conv_anna");
+
+    const textarea = await screen.findByLabelText("Message");
+    await user.type(textarea, "Back in a moment");
+    await user.keyboard("{Enter}");
+    expect(
+      await within(await screen.findByTestId("thread")).findByText("Back in a moment")
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Today" }));
+    expect(await screen.findByTestId("today-page")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Inbox" }));
+    await screen.findByTestId("conversation-list");
+    await user.click(screen.getByRole("link", { name: /Anna Lee/ }));
+
+    const thread = await screen.findByTestId("thread");
+    expect(await within(thread).findByText("Back in a moment")).toBeInTheDocument();
+  });
 });
