@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+dist
+*.local
+.DS_Store
+.superpowers/
+.openchamber/
+coverage
+.vite
+*.tsbuildinfo
+
+_doc/
+.review-shots/

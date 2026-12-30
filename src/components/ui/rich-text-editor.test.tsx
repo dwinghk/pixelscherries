@@ -55,4 +55,38 @@ describe("RichTextEditor", () => {
 
     expect(screen.getByText("Start writing")).toBeInTheDocument();
   });
+
+  it("sanitizes dangerous initial HTML", () => {
+    const { container } = render(
+      <RichTextEditor defaultValue={'<script>alert(1)</script><p onclick="alert(1)">Safe</p>'} />
+    );
+
+    expect(screen.getByText("Safe")).toBeInTheDocument();
+    expect(container.querySelector("script")).toBeNull();
+    expect(screen.getByText("Safe").getAttribute("onclick")).toBeNull();
+  });
+
+  it("sanitizes HTML emitted on input", () => {
+    const onChange = vi.fn();
+    render(<RichTextEditor onChange={onChange} />);
+
+    const editor = screen.getByRole("textbox", { name: "Rich text editor" });
+    editor.innerHTML = '<p>Hi</p><img src="x" onerror="alert(1)">';
+    fireEvent.input(editor);
+
+    expect(onChange).toHaveBeenCalledWith("<p>Hi</p>");
+  });
+
+  it("rejects unsafe link URLs", () => {
+    const promptSpy = vi.spyOn(window, "prompt").mockReturnValue("javascript:alert(1)");
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
+    render(<RichTextEditor />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Link" }));
+
+    expect(execCommand).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalled();
+    promptSpy.mockRestore();
+    alertSpy.mockRestore();
+  });
 });

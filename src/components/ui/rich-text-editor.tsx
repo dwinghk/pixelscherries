@@ -12,6 +12,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { isSafeUrl, sanitizeHtml } from "@/lib/sanitize";
 
 export interface RichTextEditorProps {
   /** Initial HTML. The editor is uncontrolled after mount. */
@@ -68,7 +69,7 @@ export function RichTextEditor({
 
   useEffect(() => {
     if (initialized.current || !editorRef.current) return;
-    editorRef.current.innerHTML = defaultValue;
+    editorRef.current.innerHTML = sanitizeHtml(defaultValue);
     setEmpty(!editorRef.current.textContent?.trim());
     initialized.current = true;
   }, [defaultValue]);
@@ -90,7 +91,9 @@ export function RichTextEditor({
   }, []);
 
   function sync() {
-    const html = editorRef.current?.innerHTML ?? "";
+    const raw = editorRef.current?.innerHTML ?? "";
+    const html = sanitizeHtml(raw);
+    if (editorRef.current && html !== raw) editorRef.current.innerHTML = html;
     setEmpty(!editorRef.current?.textContent?.trim());
     onChange?.(html);
   }
@@ -103,7 +106,12 @@ export function RichTextEditor({
 
   function addLink() {
     const url = window.prompt("Link URL", "https://");
-    if (url) exec("createLink", url);
+    if (!url) return;
+    if (!isSafeUrl(url)) {
+      window.alert("Only http(s), mailto and tel links are supported.");
+      return;
+    }
+    exec("createLink", url);
   }
 
   function clear() {

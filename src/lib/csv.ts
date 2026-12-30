@@ -1,6 +1,9 @@
 function esc(value: unknown): string {
-  const s = value === null || value === undefined ? "" : String(value);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = value === null || value === undefined ? "" : String(value);
+  // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR) while
+  // keeping ordinary negative numbers numeric.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCsv<T extends Record<string, unknown>>(rows: T[]): string {

@@ -21,6 +21,7 @@ import { DataTable, type Column } from "@/components/ui/data-table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast-provider";
 import { cn } from "@/lib/cn";
+import { downloadCsv } from "@/lib/csv";
 import { RevenueTargetChart } from "./charts";
 import {
   activities,
@@ -349,24 +350,17 @@ export default function SalesPage() {
   const [range, setRange] = useState<RevenueRange>("month");
 
   function exportDeals() {
-    const header = ["Deal", "Company", "Stage", "Value", "Owner", "Close date"];
-    const rows = deals.map((deal) => [
-      deal.name,
-      deal.company,
-      deal.stage,
-      deal.valueLabel,
-      deal.owner,
-      deal.closeDate,
-    ]);
-    const csv = [header, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
-      .join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "sales-deals.csv";
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      deals.map((deal) => ({
+        Deal: deal.name,
+        Company: deal.company,
+        Stage: deal.stage,
+        Value: deal.valueLabel,
+        Owner: deal.owner,
+        "Close date": deal.closeDate,
+      })),
+      "sales-deals.csv"
+    );
     toast("Deals exported");
   }
 
