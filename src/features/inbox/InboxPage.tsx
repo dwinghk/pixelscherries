@@ -1,18 +1,26 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MessageSquare } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { cn } from "@/lib/cn";
 import { useInboxState } from "./store";
 import { getConversation } from "./selectors";
 import { ConversationList } from "./ConversationList";
 import { Thread } from "./Thread";
+import { ClientPanel } from "./ClientPanel";
 
 export default function InboxPage() {
   const { t } = useTranslation();
   const { conversationId } = useParams<{ conversationId: string }>();
   const state = useInboxState();
   const conversation = conversationId ? getConversation(state, conversationId) : null;
+  const [clientPanelOpen, setClientPanelOpen] = useState(false);
+
+  useEffect(() => {
+    setClientPanelOpen(false);
+  }, [conversationId]);
 
   return (
     <div
@@ -31,7 +39,10 @@ export default function InboxPage() {
         <div className={cn("min-w-0 flex-1", conversationId ? "flex" : "hidden md:flex")}>
           {conversationId ? (
             conversation ? (
-              <Thread conversationId={conversationId} />
+              <Thread
+                conversationId={conversationId}
+                onOpenClient={() => setClientPanelOpen(true)}
+              />
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
                 <h2 className="text-sm font-semibold text-foreground">
@@ -60,7 +71,28 @@ export default function InboxPage() {
             </div>
           )}
         </div>
+        {conversation && (
+          <aside
+            aria-label={t("inbox.thread.clientDetails")}
+            className="hidden w-[340px] shrink-0 border-s border-border xl:flex"
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <ClientPanel clientId={conversation.clientId} />
+            </div>
+          </aside>
+        )}
       </div>
+
+      {conversation && (
+        <Drawer open={clientPanelOpen} onOpenChange={setClientPanelOpen}>
+          <DrawerContent closeLabel={t("inbox.clientPanel.close")} className="w-[360px]">
+            <DrawerTitle className="sr-only">{t("inbox.clientPanel.title")}</DrawerTitle>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <ClientPanel clientId={conversation.clientId} />
+            </div>
+          </DrawerContent>
+        </Drawer>
+      )}
     </div>
   );
 }

@@ -9,7 +9,12 @@ export const DrawerOverlay = ({ className, ...props }: React.ComponentProps<type
   <DialogPrimitive.Overlay className={cn("fixed inset-0 z-40 bg-black/50 backdrop-blur-sm", className)} {...props} />
 );
 
-export function DrawerContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+export function DrawerContent({
+  className,
+  children,
+  closeLabel = "Close",
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
   return (
     <DialogPrimitive.Portal>
       <DrawerOverlay />
@@ -21,8 +26,12 @@ export function DrawerContent({ className, children, ...props }: React.Component
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute end-4 top-[calc(1rem_+_env(safe-area-inset-top))] rounded-md p-2.5 opacity-70 hover:opacity-100">
-          <X className="size-4" />
+        <DialogPrimitive.Close
+          aria-label={closeLabel}
+          title={closeLabel}
+          className="absolute end-4 top-[calc(1rem_+_env(safe-area-inset-top))] rounded-md p-2.5 opacity-70 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <X className="size-4" aria-hidden="true" />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
