@@ -8,6 +8,7 @@ export const namespaces = [
   "dashboards",
   "auth",
   "today",
+  "inbox",
   "errors",
 ] as const;
 export type Namespace = (typeof namespaces)[number];
