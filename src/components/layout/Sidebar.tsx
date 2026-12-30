@@ -2,49 +2,32 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
-  TrendingUp,
-  ClipboardList,
   Users,
-  ListTodo,
   CalendarDays,
   MessageSquare,
   UserCircle,
-  Info,
-  Component,
   Lock,
   Hourglass,
   ShieldAlert,
-  ChevronDown,
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
-import { componentList } from "@/features/showcase/components-list";
 
 const main = [
   { to: "/dashboards/analytics", icon: LayoutDashboard, label: "nav.dashboards" },
-  { to: "/dashboards/projects", icon: ClipboardList, label: "nav.projectsDashboard" },
-  { to: "/dashboards/sales", icon: TrendingUp, label: "nav.sales" },
 ];
 const apps = [
   { to: "/apps/crm", icon: Users, label: "nav.crm" },
-  { to: "/apps/kanban", icon: ListTodo, label: "nav.issues" },
   { to: "/apps/calendar", icon: CalendarDays, label: "nav.calendar" },
   { to: "/apps/chat", icon: MessageSquare, label: "nav.chat" },
   { to: "/apps/edit-profile", icon: UserCircle, label: "nav.editProfile" },
-  { to: "/apps/about", icon: Info, label: "nav.about" },
 ];
 const extras = [
   { to: "/auth/login", icon: Lock, label: "nav.auth" },
   { to: "/auth/coming-soon", icon: Hourglass, label: "nav.comingSoon" },
   { to: "/errors/404", icon: ShieldAlert, label: "nav.errors" },
 ];
-
-const subItemClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    "flex items-center gap-2 rounded-lg py-1.5 ps-10 pe-3 text-sm text-inverse-muted transition-colors hover:bg-white/10 hover:text-primary-foreground",
-    isActive && "text-inverse-accent font-medium"
-  );
 
 function NavItem({
   to,
@@ -76,59 +59,6 @@ function NavItem({
       <Icon className="size-4 shrink-0" />
       {!collapsed && <span>{t(label)}</span>}
     </NavLink>
-  );
-}
-
-function ComponentsGroup({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const [open, setOpen] = useState(true);
-  const { t } = useTranslation();
-
-  if (collapsed) {
-    return (
-      <NavLink
-        to="/ui/components"
-        title={t("nav.components")}
-        onClick={onNavigate}
-        className={({ isActive }) =>
-          cn(
-            "flex items-center justify-center gap-3 rounded-lg px-0 py-2 text-sm text-inverse-muted transition-colors hover:bg-white/10 hover:text-primary-foreground",
-            isActive && "bg-brand text-primary-foreground shadow-card"
-          )
-        }
-      >
-        <Component className="size-4 shrink-0" />
-      </NavLink>
-    );
-  }
-
-  return (
-    <div className="mt-4">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-inverse-muted transition-colors hover:bg-white/10 hover:text-primary-foreground"
-      >
-        <Component className="size-4 shrink-0" />
-        <span>{t("nav.components")}</span>
-        <ChevronDown className={cn("ms-auto size-4 transition-transform", open && "rotate-180")} />
-      </button>
-      {open && (
-        <div className="mt-1 flex flex-col gap-0.5">
-          <NavLink to="/ui/components" className={subItemClass} onClick={onNavigate}>
-            <span>Overview</span>
-          </NavLink>
-          {componentList.map((entry) => (
-            <NavLink
-              key={entry.id}
-              to={`/ui/components/${entry.id}`}
-              className={subItemClass}
-              onClick={onNavigate}
-            >
-              <span>{entry.label}</span>
-            </NavLink>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -228,7 +158,6 @@ export function Sidebar({
           {main.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} onNavigate={onCloseMobile} />)}
           {!collapsed && <SectionLabel spaced>Apps</SectionLabel>}
           {apps.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} onNavigate={onCloseMobile} />)}
-          <ComponentsGroup collapsed={collapsed} onNavigate={onCloseMobile} />
           {!collapsed && <SectionLabel spaced>Pages</SectionLabel>}
           {extras.map((n) => <NavItem key={n.to} {...n} collapsed={collapsed} onNavigate={onCloseMobile} />)}
         </nav>

@@ -6,7 +6,6 @@ import {
   Bell,
   Check,
   ChevronDown,
-  Info,
   Languages,
   LayoutPanelLeft,
   LogOut,
@@ -38,17 +37,12 @@ import { cn } from "@/lib/cn";
 const horizontalNav = [
   { to: "/dashboards/analytics", label: "nav.analytics" },
   { to: "/apps/crm", label: "nav.crm" },
-  { to: "/apps/kanban", label: "nav.issues" },
   { to: "/apps/calendar", label: "nav.calendar" },
   { to: "/apps/chat", label: "nav.chat" },
-  { to: "/ui/components", label: "nav.components" },
 ];
 
 const secondaryNav = [
-  { to: "/dashboards/projects", label: "nav.projectsDashboard" },
-  { to: "/dashboards/sales", label: "nav.sales" },
   { to: "/apps/edit-profile", label: "nav.editProfile" },
-  { to: "/apps/about", label: "nav.about" },
   { to: "/auth/login", label: "nav.auth" },
   { to: "/auth/coming-soon", label: "nav.comingSoon" },
   { to: "/errors/404", label: "nav.errors" },
@@ -273,10 +267,6 @@ export function Topbar({ onToggleSidebar }: { onToggleSidebar: () => void }) {
             <DropdownMenuItem className="gap-2.5 py-2" onClick={() => navigate("/apps/edit-profile")}>
               <User className="size-4 text-subtle-foreground" />
               Profile
-            </DropdownMenuItem>
-            <DropdownMenuItem className="gap-2.5 py-2" onClick={() => navigate("/apps/about")}>
-              <Info className="size-4 text-subtle-foreground" />
-              About COM Dashboard
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuLabel>Status</DropdownMenuLabel>
