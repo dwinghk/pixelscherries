@@ -122,4 +122,27 @@ describe("Inbox client panel", () => {
       within(dialog).getByRole("button", { name: "Close client details" })
     ).toBeInTheDocument();
   });
+
+  it("does not carry an unsaved note draft or the active tab to the next client", async () => {
+    const user = userEvent.setup();
+    seedStaff();
+    renderApp("/inbox/conv_anna");
+
+    const panel = screen.getByTestId("client-panel");
+    await user.click(within(panel).getByRole("tab", { name: "Notes" }));
+    await user.type(within(panel).getByLabelText("Internal note"), "Anna private note");
+
+    await user.click(screen.getByRole("link", { name: /Ben Chan/ }));
+    await within(await screen.findByTestId("thread")).findByRole("heading", { name: "Ben Chan" });
+
+    const nextPanel = screen.getByTestId("client-panel");
+    expect(within(nextPanel).getByRole("tab", { name: "Overview" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(screen.queryByText("Anna private note")).not.toBeInTheDocument();
+
+    await user.click(within(nextPanel).getByRole("tab", { name: "Notes" }));
+    expect(within(nextPanel).getByText("No notes yet")).toBeInTheDocument();
+  });
 });

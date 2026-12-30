@@ -178,4 +178,18 @@ describe("Inbox composer", () => {
     expect(await screen.findByTestId("composer")).toBeInTheDocument();
     expect(await screen.findByLabelText("Message")).toBeEnabled();
   });
+
+  it("discards an unsent draft when switching to another conversation", async () => {
+    const user = userEvent.setup();
+    seedStaff();
+    renderApp("/inbox/conv_anna");
+
+    const textarea = await screen.findByLabelText("Message");
+    await user.type(textarea, "Draft for Anna");
+    await user.click(screen.getByRole("link", { name: /Ben Chan/ }));
+
+    await within(await screen.findByTestId("thread")).findByRole("heading", { name: "Ben Chan" });
+    expect(screen.getByLabelText("Message")).toHaveValue("");
+    expect(screen.queryByText("Draft for Anna")).not.toBeInTheDocument();
+  });
 });

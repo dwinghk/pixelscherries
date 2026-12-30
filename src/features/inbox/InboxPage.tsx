@@ -40,6 +40,7 @@ export default function InboxPage() {
           {conversationId ? (
             conversation ? (
               <Thread
+                key={conversationId}
                 conversationId={conversationId}
                 onOpenClient={() => setClientPanelOpen(true)}
               />
@@ -77,7 +78,7 @@ export default function InboxPage() {
             className="hidden w-[340px] shrink-0 border-s border-border xl:flex"
           >
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <ClientPanel clientId={conversation.clientId} />
+              <ClientPanel key={conversation.clientId} clientId={conversation.clientId} />
             </div>
           </aside>
         )}
@@ -88,7 +89,7 @@ export default function InboxPage() {
           <DrawerContent closeLabel={t("inbox.clientPanel.close")} className="w-[360px]">
             <DrawerTitle className="sr-only">{t("inbox.clientPanel.title")}</DrawerTitle>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              <ClientPanel clientId={conversation.clientId} />
+              <ClientPanel key={conversation.clientId} clientId={conversation.clientId} />
             </div>
           </DrawerContent>
         </Drawer>
