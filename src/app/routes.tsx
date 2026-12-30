@@ -7,6 +7,7 @@ import { NotFoundPage } from "./NotFoundPage";
 
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const TodayPage = lazy(() => import("@/features/today/TodayPage"));
+const InboxPage = lazy(() => import("@/features/inbox/InboxPage"));
 
 export function AppRoutes() {
   return (
@@ -17,8 +18,8 @@ export function AppRoutes() {
       <Route element={<RequireAuth roles={["shop_admin", "staff"]} />}>
         <Route element={<ProductLayout />}>
           <Route path="/today" element={<TodayPage />} />
-          <Route path="/inbox" element={<PlaceholderPage titleKey="nav.inbox" />} />
-          <Route path="/inbox/:conversationId" element={<PlaceholderPage titleKey="nav.inbox" />} />
+          <Route path="/inbox" element={<InboxPage />} />
+          <Route path="/inbox/:conversationId" element={<InboxPage />} />
           <Route path="/calendar" element={<PlaceholderPage titleKey="nav.calendar" />} />
           <Route path="/clients" element={<PlaceholderPage titleKey="nav.clients" />} />
           <Route element={<RequireRole roles={["shop_admin"]} />}>
