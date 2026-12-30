@@ -17,6 +17,7 @@ import { useInboxActions, useInboxState } from "./store";
 import { getAssignee, getClient, getConversation, getMessages } from "./selectors";
 import { formatDayHeading, isSameShopDay, isYesterday, shopDayKey } from "./format";
 import { MessageBubble } from "./MessageBubble";
+import { Composer } from "./Composer";
 import type { Message } from "./types";
 
 interface MessageGroup {
@@ -158,6 +159,8 @@ export function Thread({
         </div>
         <div ref={endRef} />
       </div>
+
+      <Composer conversationId={conversationId} />
     </section>
   );
 }
