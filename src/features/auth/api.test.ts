@@ -66,15 +66,19 @@ function header(init: RequestInit, name: string): string | null {
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
+const originalLocks = Object.getOwnPropertyDescriptor(navigator, "locks");
 
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
+  Reflect.deleteProperty(navigator, "locks");
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
+  if (originalLocks) Object.defineProperty(navigator, "locks", originalLocks);
+  else Reflect.deleteProperty(navigator, "locks");
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -190,6 +194,61 @@ describe("HttpAuthClient", () => {
     expect(first?.email).toBe("admin@serenity.hk");
     expect(second?.email).toBe("admin@serenity.hk");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the named Web Lock around refresh rotation when available", async () => {
+    const request = vi.fn((_name: string, callback: () => Promise<unknown>) => callback());
+    Object.defineProperty(navigator, "locks", { configurable: true, value: { request } });
+    fetchMock.mockResolvedValueOnce(jsonResponse(authPayload()));
+
+    const client = new HttpAuthClient(baseUrl);
+    await client.restore();
+
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0][0]).toBe("bookingsys-auth-refresh");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("serializes refresh rotation across clients sharing Web Locks", async () => {
+    let releaseFirst!: () => void;
+    const firstResponse = new Promise<Response>((resolve) => {
+      releaseFirst = () => resolve(jsonResponse(authPayload(tokenOne)));
+    });
+    let signalFirstFetch!: () => void;
+    const firstFetchStarted = new Promise<void>((resolve) => {
+      signalFirstFetch = resolve;
+    });
+
+    let tail: Promise<unknown> = Promise.resolve();
+    const request = vi.fn((_name: string, callback: () => Promise<unknown>) => {
+      const run = tail.then(() => callback());
+      tail = run.then(
+        () => undefined,
+        () => undefined
+      );
+      return run;
+    });
+    Object.defineProperty(navigator, "locks", { configurable: true, value: { request } });
+    fetchMock.mockImplementationOnce(() => {
+      signalFirstFetch();
+      return firstResponse;
+    });
+    fetchMock.mockResolvedValueOnce(jsonResponse(authPayload(tokenTwo)));
+
+    const firstClient = new HttpAuthClient(baseUrl);
+    const secondClient = new HttpAuthClient(baseUrl);
+    const first = firstClient.restore();
+    const second = secondClient.restore();
+    await firstFetchStarted;
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(2);
+
+    releaseFirst();
+    const [firstUser, secondUser] = await Promise.all([first, second]);
+    expect(firstUser?.email).toBe("admin@serenity.hk");
+    expect(secondUser?.email).toBe("admin@serenity.hk");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it.each([
