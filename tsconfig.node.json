@@ -12,5 +12,11 @@
     "noEmit": true,
     "strict": true
   },
-  "include": ["config.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "src/lib/api-url.ts",
+    "src/lib/security-headers.ts"
+  ]
 }
