@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { storage } from "@/lib/storage";
 import { findDemoUser } from "./mock-users";
-import type { Role, User } from "./types";
+import { userSchema, type User } from "./types";
 
 export const AUTH_SESSION_KEY = "auth-session-v1";
 
@@ -15,21 +15,8 @@ interface AuthContextValue {
   logout: () => void;
 }
 
-const ROLES: Role[] = ["super_admin", "shop_admin", "staff"];
-
 export function isUser(value: unknown): value is User {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<User>;
-  return (
-    typeof candidate.id === "string" &&
-    typeof candidate.name === "string" &&
-    typeof candidate.email === "string" &&
-    typeof candidate.businessName === "string" &&
-    (candidate.businessId === null || typeof candidate.businessId === "string") &&
-    (candidate.staffId === null || typeof candidate.staffId === "string") &&
-    typeof candidate.role === "string" &&
-    ROLES.includes(candidate.role as Role)
-  );
+  return userSchema.safeParse(value).success;
 }
 
 function readSession(): User | null {

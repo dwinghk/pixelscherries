@@ -88,6 +88,7 @@ describe("TodayPage", () => {
       name: "Ken Ng",
       email: "ken@serenity.hk",
       role: "staff",
+      status: "active",
       businessId: "biz_serenity",
       businessName: "Serenity Massage",
       staffId: "staff_ken",

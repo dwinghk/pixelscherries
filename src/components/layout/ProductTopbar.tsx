@@ -50,7 +50,9 @@ export function ProductTopbar({ onToggleSidebar }: { onToggleSidebar: () => void
         <Menu className="size-4" />
       </button>
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-foreground">{user.businessName}</p>
+        <p className="truncate text-sm font-semibold text-foreground">
+          {user.businessName ?? t("common.appName")}
+        </p>
         <p className="truncate ui-micro text-subtle-foreground">{roleLabel}</p>
       </div>
       <div className="ms-auto flex items-center gap-1">
