@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type DragEvent,
+  type ReactNode,
+} from "react";
 import {
   Bold,
   Eraser,
@@ -12,12 +19,12 @@ import {
   Undo2,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { isSafeUrl, sanitizeHtml } from "@/lib/sanitize";
+import { isSafeUrl, sanitizeHtml, type SafeHtml } from "@/lib/sanitize";
 
 export interface RichTextEditorProps {
   /** Initial HTML. The editor is uncontrolled after mount. */
   defaultValue?: string;
-  onChange?: (html: string) => void;
+  onChange?: (html: SafeHtml) => void;
   placeholder?: string;
   className?: string;
   "aria-label"?: string;
@@ -53,6 +60,20 @@ function ToolButton({
 
 function Divider() {
   return <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />;
+}
+
+function insertTransfer(data: Pick<DataTransfer, "getData">): void {
+  if (typeof document.execCommand !== "function") return;
+
+  const rawHtml = data.getData("text/html");
+  const safeHtml = rawHtml ? sanitizeHtml(rawHtml) : null;
+  if (safeHtml) {
+    document.execCommand("insertHTML", false, safeHtml);
+    return;
+  }
+
+  const text = data.getData("text/plain");
+  if (text) document.execCommand("insertText", false, text);
 }
 
 export function RichTextEditor({
@@ -116,10 +137,25 @@ export function RichTextEditor({
 
   function clear() {
     if (!editorRef.current) return;
-    editorRef.current.innerHTML = "";
+    const empty = sanitizeHtml("");
+    editorRef.current.innerHTML = empty;
     setEmpty(true);
-    onChange?.("");
+    onChange?.(empty);
     editorRef.current.focus();
+  }
+
+  function paste(event: ClipboardEvent<HTMLDivElement>) {
+    if (!event.clipboardData) return;
+    event.preventDefault();
+    insertTransfer(event.clipboardData);
+    sync();
+  }
+
+  function drop(event: DragEvent<HTMLDivElement>) {
+    if (!event.dataTransfer) return;
+    event.preventDefault();
+    insertTransfer(event.dataTransfer);
+    sync();
   }
 
   return (
@@ -203,6 +239,8 @@ export function RichTextEditor({
           contentEditable
           suppressContentEditableWarning
           onInput={sync}
+          onPaste={paste}
+          onDrop={drop}
           className="rte-content prose max-w-none min-h-48 w-full px-4 py-4 text-foreground outline-none"
         />
       </div>

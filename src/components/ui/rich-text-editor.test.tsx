@@ -77,6 +77,58 @@ describe("RichTextEditor", () => {
     expect(onChange).toHaveBeenCalledWith("<p>Hi</p>");
   });
 
+  it("sanitizes pasted HTML before inserting it", () => {
+    render(<RichTextEditor />);
+    const editor = screen.getByRole("textbox", { name: "Rich text editor" });
+
+    const notCancelled = fireEvent.paste(editor, {
+      clipboardData: {
+        getData: (type: string) =>
+          type === "text/html"
+            ? '<p>Safe</p><img src=x onerror="alert(1)"><script>alert(1)</script>'
+            : "",
+      },
+    });
+
+    expect(notCancelled).toBe(false);
+    expect(execCommand).toHaveBeenCalledWith("insertHTML", false, "<p>Safe</p>");
+    expect(execCommand).not.toHaveBeenCalledWith(
+      "insertHTML",
+      false,
+      expect.stringContaining("onerror")
+    );
+  });
+
+  it("inserts plain-text paste as text, not HTML", () => {
+    render(<RichTextEditor />);
+    const editor = screen.getByRole("textbox", { name: "Rich text editor" });
+
+    const notCancelled = fireEvent.paste(editor, {
+      clipboardData: {
+        getData: (type: string) =>
+          type === "text/plain" ? "<script>alert(1)</script>" : "",
+      },
+    });
+
+    expect(notCancelled).toBe(false);
+    expect(execCommand).toHaveBeenCalledWith("insertText", false, "<script>alert(1)</script>");
+  });
+
+  it("sanitizes dropped HTML before inserting it", () => {
+    render(<RichTextEditor />);
+    const editor = screen.getByRole("textbox", { name: "Rich text editor" });
+
+    const notCancelled = fireEvent.drop(editor, {
+      dataTransfer: {
+        getData: (type: string) =>
+          type === "text/html" ? '<p>Dropped</p><svg onload="alert(1)"></svg>' : "",
+      },
+    });
+
+    expect(notCancelled).toBe(false);
+    expect(execCommand).toHaveBeenCalledWith("insertHTML", false, "<p>Dropped</p>");
+  });
+
   it("rejects unsafe link URLs", () => {
     const promptSpy = vi.spyOn(window, "prompt").mockReturnValue("javascript:alert(1)");
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
