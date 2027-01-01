@@ -1,8 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
 import { storage } from "@/lib/storage";
 
 export type ContentWidth = "full" | "boxed";
 export type LayoutVariant = "vertical" | "horizontal";
+const contentWidthSchema = z.enum(["full", "boxed"]);
+const layoutVariantSchema = z.enum(["vertical", "horizontal"]);
 
 interface LayoutContextValue {
   collapsed: boolean;
@@ -16,12 +19,14 @@ interface LayoutContextValue {
 const LayoutContext = createContext<LayoutContextValue | null>(null);
 
 export function LayoutProvider({ children }: { children: ReactNode }) {
-  const [collapsed, setCollapsed] = useState(() => storage.get<boolean>("layout:collapsed") ?? false);
+  const [collapsed, setCollapsed] = useState(() =>
+    storage.getValidated("layout:collapsed", z.boolean(), false)
+  );
   const [contentWidth, setContentWidthState] = useState<ContentWidth>(
-    () => storage.get<ContentWidth>("layout:width") ?? "full"
+    () => storage.getValidated("layout:width", contentWidthSchema, "full")
   );
   const [layout, setLayoutState] = useState<LayoutVariant>(
-    () => storage.get<LayoutVariant>("layout:variant") ?? "vertical"
+    () => storage.getValidated("layout:variant", layoutVariantSchema, "vertical")
   );
 
   useEffect(() => {

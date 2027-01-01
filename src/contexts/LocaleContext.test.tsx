@@ -19,9 +19,10 @@ afterEach(() => {
 });
 
 function Probe() {
-  const { direction, setDirection } = useLocale();
+  const { locale, direction, setDirection } = useLocale();
   return (
     <div>
+      <span data-testid="locale">{locale}</span>
       <span>{direction}</span>
       <button onClick={() => setDirection(direction === "ltr" ? "rtl" : "ltr")}>direction</button>
     </div>
@@ -54,5 +55,19 @@ describe("LocaleProvider direction", () => {
 
     expect(screen.getByText("rtl")).toBeInTheDocument();
     expect(document.documentElement.dir).toBe("rtl");
+  });
+
+  it("falls back when stored locale or direction is invalid", () => {
+    localStorage.setItem("com-dash:locale-v2", JSON.stringify("fr"));
+    localStorage.setItem("com-dash:direction", JSON.stringify("up"));
+
+    render(
+      <LocaleProvider>
+        <Probe />
+      </LocaleProvider>
+    );
+
+    expect(screen.getByTestId("locale")).toHaveTextContent("en");
+    expect(screen.getByText("ltr")).toBeInTheDocument();
   });
 });

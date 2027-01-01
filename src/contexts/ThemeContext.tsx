@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { z } from "zod";
 import { storage } from "@/lib/storage";
 
 export const accents = ["sunset", "ocean", "violet", "forest", "candy"] as const;
 export type Accent = (typeof accents)[number];
 export type ThemeMode = "light" | "dark";
+const themeModeSchema = z.enum(["light", "dark"]);
+const accentSchema = z.enum(accents);
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -15,8 +18,12 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>(() => storage.get<ThemeMode>("theme") ?? "light");
-  const [accent, setAccentState] = useState<Accent>(() => storage.get<Accent>("accent") ?? "sunset");
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    storage.getValidated("theme", themeModeSchema, "light")
+  );
+  const [accent, setAccentState] = useState<Accent>(() =>
+    storage.getValidated("accent", accentSchema, "sunset")
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");

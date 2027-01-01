@@ -46,4 +46,19 @@ describe("ThemeContext", () => {
     fireEvent.click(screen.getByText("violet"));
     expect(document.documentElement.dataset.accent).toBe("violet");
   });
+
+  it("falls back when stored theme and accent are invalid", () => {
+    localStorage.setItem("com-dash:theme", JSON.stringify(42));
+    localStorage.setItem("com-dash:accent", JSON.stringify("neon"));
+
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId("theme").textContent).toBe("light");
+    expect(screen.getByTestId("accent").textContent).toBe("sunset");
+    expect(document.documentElement.dataset.accent).toBe("sunset");
+  });
 });

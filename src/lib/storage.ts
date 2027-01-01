@@ -1,3 +1,5 @@
+import type { ZodType } from "zod";
+
 const PREFIX = "com-dash:";
 
 export const storage = {
@@ -21,6 +23,16 @@ export const storage = {
       localStorage.removeItem(PREFIX + key);
     } catch {
       /* ignore */
+    }
+  },
+  getValidated<T>(key: string, schema: ZodType<T>, fallback: T): T {
+    try {
+      const raw = localStorage.getItem(PREFIX + key);
+      if (raw === null) return fallback;
+      const result = schema.safeParse(JSON.parse(raw) as unknown);
+      return result.success ? result.data : fallback;
+    } catch {
+      return fallback;
     }
   },
 };

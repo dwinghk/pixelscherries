@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DirectionProvider } from "@radix-ui/react-direction";
+import { z } from "zod";
 import { DirectionContext, type Direction } from "./DirectionContext";
 import { storage } from "@/lib/storage";
 
 type Locale = "en" | "zh";
+const localeSchema = z.enum(["en", "zh"]);
+const directionSchema = z.enum(["ltr", "rtl"]);
 
 interface LocaleContextValue {
   locale: Locale;
@@ -17,9 +20,11 @@ const LocaleContext = createContext<LocaleContextValue | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const [locale, setLocaleState] = useState<Locale>(() => storage.get<Locale>("locale-v2") ?? "en");
+  const [locale, setLocaleState] = useState<Locale>(() =>
+    storage.getValidated("locale-v2", localeSchema, "en")
+  );
   const [direction, setDirectionState] = useState<Direction>(
-    () => storage.get<Direction>("direction") ?? "ltr"
+    () => storage.getValidated("direction", directionSchema, "ltr")
   );
 
   useEffect(() => {

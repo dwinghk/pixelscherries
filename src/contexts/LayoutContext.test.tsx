@@ -53,4 +53,20 @@ describe("LayoutProvider", () => {
     expect(screen.getByText("boxed")).toBeInTheDocument();
     expect(screen.getByText("horizontal")).toBeInTheDocument();
   });
+
+  it("falls back when stored layout settings have the wrong shape", () => {
+    localStorage.setItem("com-dash:layout:collapsed", JSON.stringify("yes"));
+    localStorage.setItem("com-dash:layout:width", JSON.stringify("narrow"));
+    localStorage.setItem("com-dash:layout:variant", JSON.stringify("grid"));
+
+    render(
+      <LayoutProvider>
+        <Consumer />
+      </LayoutProvider>
+    );
+
+    expect(screen.getByText("expanded")).toBeInTheDocument();
+    expect(screen.getByText("full")).toBeInTheDocument();
+    expect(screen.getByText("vertical")).toBeInTheDocument();
+  });
 });
