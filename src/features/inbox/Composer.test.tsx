@@ -4,9 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/app/App";
 import { initI18n } from "@/i18n";
-import { storage } from "@/lib/storage";
-import { AUTH_SESSION_KEY } from "@/features/auth/AuthContext";
-import { demoUserByRole } from "@/features/auth/mock-users";
+import { createFakeAuthClient, testUserByRole } from "@/test/auth-fixtures";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -16,14 +14,14 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-function seedStaff() {
-  storage.set(AUTH_SESSION_KEY, demoUserByRole("staff"));
-}
-
 function renderApp(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App
+        authClient={createFakeAuthClient({
+          restore: async () => testUserByRole("staff"),
+        })}
+      />
     </MemoryRouter>
   );
 }
@@ -41,7 +39,6 @@ function bubbleFor(text: string | RegExp): HTMLElement {
 describe("Inbox composer", () => {
   it("sends on Enter with an optimistic status that advances to read, and clears the field", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");
@@ -64,7 +61,6 @@ describe("Inbox composer", () => {
 
   it("inserts a newline on Shift+Enter without sending", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");
@@ -77,7 +73,6 @@ describe("Inbox composer", () => {
 
   it("does not send blank text", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");
@@ -90,7 +85,6 @@ describe("Inbox composer", () => {
 
   it("shows the closed-window state and sends an approved template instead", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_chris");
 
     const textarea = await screen.findByLabelText("Message");
@@ -117,9 +111,9 @@ describe("Inbox composer", () => {
 
   it("retries a failed message and progresses it to read", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_diana");
 
+    await screen.findByTestId("thread");
     const failedText = "Hi Diana, I'll check Mei's availability and send you a link.";
     await within(threadEl()).findByText(failedText);
     const bubble = bubbleFor(failedText);
@@ -139,7 +133,6 @@ describe("Inbox composer", () => {
 
   it("does not send when Enter is pressed during IME composition", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");
@@ -159,7 +152,6 @@ describe("Inbox composer", () => {
   });
 
   it("disables Attach and New booking with an explicit coming-next label", async () => {
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const attach = await screen.findByRole("button", { name: /Attach/ });
@@ -172,7 +164,6 @@ describe("Inbox composer", () => {
   });
 
   it("renders an enabled composer on a direct deep link to an open conversation", async () => {
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     expect(await screen.findByTestId("composer")).toBeInTheDocument();
@@ -181,7 +172,6 @@ describe("Inbox composer", () => {
 
   it("discards an unsent draft when switching to another conversation", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");

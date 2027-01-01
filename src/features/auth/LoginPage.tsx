@@ -7,12 +7,11 @@ import { CalendarCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import type { AuthErrorCode } from "./api";
+import { AuthLoadingScreen } from "./AuthLoadingScreen";
 import { useAuth } from "./AuthContext";
-import { DEMO_PASSWORD, DEMO_USERS } from "./mock-users";
 import { homeForRole } from "./roles";
-import type { Role } from "./types";
 
 const schema = z.object({
   email: z.string().min(1, "auth.emailRequired").email("auth.emailInvalid"),
@@ -21,25 +20,33 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-const ROLE_LABEL_KEYS: Record<Role, string> = {
-  super_admin: "common.roleSuperAdmin",
-  shop_admin: "common.roleShopAdmin",
-  staff: "common.roleStaff",
+const LOGIN_ERROR_KEYS: Record<AuthErrorCode, string> = {
+  invalid_credentials: "auth.invalidCredentials",
+  account_disabled: "auth.accountDisabled",
+  rate_limited: "auth.rateLimited",
+  network_error: "auth.networkError",
+  validation_error: "auth.unexpectedError",
+  invalid_response: "auth.unexpectedError",
+  server_error: "auth.unexpectedError",
+  unauthorized: "auth.unexpectedError",
 };
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { user, login } = useAuth();
+  const { user, status, login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: "", password: "" },
   });
+
+  if (status === "loading") {
+    return <AuthLoadingScreen />;
+  }
 
   if (user) {
     return <Navigate to={homeForRole(user.role)} replace />;
@@ -48,14 +55,8 @@ export default function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
     const result = await login(values.email, values.password);
-    if (!result.ok) setServerError("auth.invalidCredentials");
+    if (!result.ok) setServerError(LOGIN_ERROR_KEYS[result.error]);
   });
-
-  const fillDemo = (email: string) => {
-    setServerError(null);
-    setValue("email", email, { shouldValidate: true });
-    setValue("password", DEMO_PASSWORD, { shouldValidate: true });
-  };
 
   return (
     <div className="flex min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -122,39 +123,6 @@ export default function LoginPage() {
               {isSubmitting ? t("auth.signingIn") : t("auth.signInButton")}
             </Button>
           </form>
-
-          <Card className="mt-8">
-            <CardContent className="p-4">
-              <p className="text-sm font-semibold text-foreground">{t("auth.demoTitle")}</p>
-              <p className="mt-1 text-xs text-subtle-foreground">
-                {t("auth.demoHint", { password: DEMO_PASSWORD })}
-              </p>
-              <ul className="mt-3 flex flex-col gap-2">
-                {DEMO_USERS.map((account) => (
-                  <li
-                    key={account.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-subtle px-3 py-2"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium text-foreground">
-                        {t(ROLE_LABEL_KEYS[account.role])}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">{account.email}</p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      aria-label={`${t("auth.useAccount")} ${t(ROLE_LABEL_KEYS[account.role])}`}
-                      onClick={() => fillDemo(account.email)}
-                    >
-                      {t("auth.useAccount")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
         </div>
       </div>
 

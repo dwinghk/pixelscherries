@@ -33,8 +33,12 @@ export function ProductTopbar({ onToggleSidebar }: { onToggleSidebar: () => void
 
   const roleLabel = t(ROLE_LABEL_KEYS[user.role]);
 
-  const signOut = () => {
-    logout();
+  const signOut = async () => {
+    const succeeded = await logout();
+    if (!succeeded) {
+      toast(t("common.signOutFailed"));
+      return;
+    }
     toast(t("common.signedOut"));
     navigate("/login", { replace: true });
   };
@@ -102,7 +106,7 @@ export function ProductTopbar({ onToggleSidebar }: { onToggleSidebar: () => void
               </div>
             </div>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2.5 py-2" onClick={signOut}>
+            <DropdownMenuItem className="gap-2.5 py-2" onClick={() => void signOut()}>
               <LogOut className="size-4 text-subtle-foreground rtl:-scale-x-100" />
               {t("common.signOut")}
             </DropdownMenuItem>

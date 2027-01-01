@@ -7,8 +7,8 @@ import { ToastProvider } from "@/components/ui/toast-provider";
 import { initI18n } from "@/i18n";
 import { storage } from "@/lib/storage";
 import { AuthProvider } from "@/features/auth/AuthContext";
-import { demoUserByRole } from "@/features/auth/mock-users";
 import type { Role, User } from "@/features/auth/types";
+import { testUserByRole } from "@/test/auth-fixtures";
 import TodayPage from "./TodayPage";
 
 beforeAll(async () => {
@@ -38,7 +38,7 @@ function renderTodayAs(user: User) {
 }
 
 function renderToday(role: Role) {
-  return renderTodayAs(demoUserByRole(role)!);
+  return renderTodayAs(testUserByRole(role));
 }
 
 describe("TodayPage", () => {

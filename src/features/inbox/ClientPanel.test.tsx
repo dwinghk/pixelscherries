@@ -4,9 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/app/App";
 import { initI18n } from "@/i18n";
-import { storage } from "@/lib/storage";
-import { AUTH_SESSION_KEY } from "@/features/auth/AuthContext";
-import { demoUserByRole } from "@/features/auth/mock-users";
+import { createFakeAuthClient, testUserByRole } from "@/test/auth-fixtures";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -16,14 +14,14 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-function seedStaff() {
-  storage.set(AUTH_SESSION_KEY, demoUserByRole("staff"));
-}
-
 function renderApp(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App
+        authClient={createFakeAuthClient({
+          restore: async () => testUserByRole("staff"),
+        })}
+      />
     </MemoryRouter>
   );
 }
@@ -36,7 +34,6 @@ async function openClientDetails(user: ReturnType<typeof userEvent.setup>) {
 describe("Inbox client panel", () => {
   it("opens from the thread and shows the client overview", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const dialog = await openClientDetails(user);
@@ -55,7 +52,6 @@ describe("Inbox client panel", () => {
 
   it("lists the client's appointments in the Bookings tab", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const dialog = await openClientDetails(user);
@@ -67,7 +63,6 @@ describe("Inbox client panel", () => {
 
   it("adds an internal note as the signed-in user", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const dialog = await openClientDetails(user);
@@ -88,7 +83,6 @@ describe("Inbox client panel", () => {
 
   it("keeps Add note disabled for empty or whitespace notes", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const dialog = await openClientDetails(user);
@@ -102,7 +96,6 @@ describe("Inbox client panel", () => {
 
   it("renders an inline panel for wide screens and opens the same client in the drawer", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_ben");
 
     await screen.findByTestId("thread");
@@ -114,7 +107,6 @@ describe("Inbox client panel", () => {
 
   it("labels the drawer's close button", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
     const dialog = await openClientDetails(user);
@@ -125,10 +117,9 @@ describe("Inbox client panel", () => {
 
   it("does not carry an unsaved note draft or the active tab to the next client", async () => {
     const user = userEvent.setup();
-    seedStaff();
     renderApp("/inbox/conv_anna");
 
-    const panel = screen.getByTestId("client-panel");
+    const panel = await screen.findByTestId("client-panel");
     await user.click(within(panel).getByRole("tab", { name: "Notes" }));
     await user.type(within(panel).getByLabelText("Internal note"), "Anna private note");
 

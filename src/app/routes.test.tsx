@@ -1,11 +1,10 @@
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { initI18n } from "@/i18n";
-import { storage } from "@/lib/storage";
-import { AUTH_SESSION_KEY } from "@/features/auth/AuthContext";
-import { demoUserByRole } from "@/features/auth/mock-users";
-import type { Role } from "@/features/auth/types";
+import type { AuthClient } from "@/features/auth/api";
+import type { User } from "@/features/auth/types";
+import { createFakeAuthClient, testUserByRole } from "@/test/auth-fixtures";
 import App from "./App";
 
 beforeAll(async () => {
@@ -14,18 +13,19 @@ beforeAll(async () => {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
 });
 
-function seedSession(role: Role) {
-  storage.set(AUTH_SESSION_KEY, demoUserByRole(role));
-}
-
-function renderApp(path: string) {
+function renderApp(path: string, client: AuthClient = createFakeAuthClient()) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App authClient={client} />
     </MemoryRouter>
   );
+}
+
+function restored(role: Parameters<typeof testUserByRole>[0]): AuthClient {
+  return createFakeAuthClient({ restore: async () => testUserByRole(role) });
 }
 
 describe("product routes", () => {
@@ -35,31 +35,47 @@ describe("product routes", () => {
     expect(screen.queryByTestId("today-page")).not.toBeInTheDocument();
   });
 
+  it("waits on the loading screen while the session is restored", async () => {
+    let resolveRestore!: (user: User | null) => void;
+    const restore = vi.fn(
+      () =>
+        new Promise<User | null>((resolve) => {
+          resolveRestore = resolve;
+        })
+    );
+    renderApp("/today", createFakeAuthClient({ restore }));
+
+    expect(screen.getByTestId("auth-loading")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Sign in" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("today-page")).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveRestore(testUserByRole("shop_admin"));
+    });
+    expect(await screen.findByTestId("today-page")).toBeInTheDocument();
+  });
+
   it("lands a shop admin on Today with the product shell", async () => {
-    seedSession("shop_admin");
-    renderApp("/today");
+    renderApp("/today", restored("shop_admin"));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
     expect(screen.getByTestId("product-shell")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
   });
 
   it("redirects staff away from admin-only pages", async () => {
-    seedSession("staff");
-    renderApp("/services");
+    renderApp("/services", restored("staff"));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Services" })).not.toBeInTheDocument();
   });
 
   it("keeps a super admin inside the platform area", async () => {
-    seedSession("super_admin");
-    renderApp("/today");
+    renderApp("/today", restored("super_admin"));
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.queryByTestId("today-page")).not.toBeInTheDocument();
   });
 
   it("redirects a shop admin away from the platform area", async () => {
-    seedSession("shop_admin");
-    renderApp("/admin");
+    renderApp("/admin", restored("shop_admin"));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
   });
 

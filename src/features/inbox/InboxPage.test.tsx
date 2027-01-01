@@ -4,10 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "@/app/App";
 import { initI18n } from "@/i18n";
-import { storage } from "@/lib/storage";
-import { AUTH_SESSION_KEY } from "@/features/auth/AuthContext";
-import { demoUserByRole } from "@/features/auth/mock-users";
 import type { Role } from "@/features/auth/types";
+import { createFakeAuthClient, testUserByRole } from "@/test/auth-fixtures";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -17,14 +15,14 @@ beforeEach(() => {
   localStorage.clear();
 });
 
-function seedSession(role: Role) {
-  storage.set(AUTH_SESSION_KEY, demoUserByRole(role));
-}
-
-function renderApp(path: string) {
+function renderApp(path: string, role: Role | null = "staff") {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <App
+        authClient={createFakeAuthClient({
+          restore: async () => (role ? testUserByRole(role) : null),
+        })}
+      />
     </MemoryRouter>
   );
 }
@@ -35,7 +33,6 @@ function rowTexts() {
 
 describe("Inbox workspace", () => {
   it("renders the seeded conversation list sorted by last activity, filters and the select prompt", async () => {
-    seedSession("staff");
     renderApp("/inbox");
 
     await screen.findByTestId("conversation-list");
@@ -56,7 +53,6 @@ describe("Inbox workspace", () => {
 
   it("opens a thread from the list, clears unread and highlights the selected row", async () => {
     const user = userEvent.setup();
-    seedSession("staff");
     renderApp("/inbox");
 
     await screen.findByTestId("conversation-list");
@@ -72,7 +68,6 @@ describe("Inbox workspace", () => {
 
   it("searches by phone digits and filters by unread and mine for staff", async () => {
     const user = userEvent.setup();
-    seedSession("staff");
     renderApp("/inbox");
 
     await screen.findByTestId("conversation-list");
@@ -99,8 +94,7 @@ describe("Inbox workspace", () => {
 
   it("uses the signed-in account for Mine and supports Unassigned", async () => {
     const user = userEvent.setup();
-    seedSession("shop_admin");
-    renderApp("/inbox");
+    renderApp("/inbox", "shop_admin");
 
     await screen.findByTestId("conversation-list");
     await user.click(screen.getByRole("button", { name: "Mine" }));
@@ -113,7 +107,6 @@ describe("Inbox workspace", () => {
   });
 
   it("renders a deep-linked thread with day separators and wrappable long bodies", async () => {
-    seedSession("staff");
     renderApp("/inbox/conv_ben");
 
     const thread = await screen.findByTestId("thread");
@@ -128,7 +121,6 @@ describe("Inbox workspace", () => {
 
   it("shows an explicit not-found state for an unknown conversation and a way back", async () => {
     const user = userEvent.setup();
-    seedSession("staff");
     renderApp("/inbox/nope");
 
     await screen.findByRole("heading", { name: "Conversation not found" });
@@ -140,21 +132,18 @@ describe("Inbox workspace", () => {
   });
 
   it("guards the inbox for signed-out and super-admin visitors", async () => {
-    const first = renderApp("/inbox");
+    const first = renderApp("/inbox", null);
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByTestId("conversation-list")).not.toBeInTheDocument();
     first.unmount();
 
-    localStorage.clear();
-    seedSession("super_admin");
-    renderApp("/inbox");
+    renderApp("/inbox", "super_admin");
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.queryByTestId("conversation-list")).not.toBeInTheDocument();
   });
 
   it("switches the inbox copy to Traditional Chinese", async () => {
     const user = userEvent.setup();
-    seedSession("staff");
     renderApp("/inbox");
 
     await screen.findByTestId("conversation-list");
@@ -167,8 +156,7 @@ describe("Inbox workspace", () => {
 
   it("opens Anna's thread from Today's Open chat button", async () => {
     const user = userEvent.setup();
-    seedSession("shop_admin");
-    renderApp("/today");
+    renderApp("/today", "shop_admin");
 
     const openChatButtons = await screen.findAllByRole("button", { name: "Open chat" });
     await user.click(openChatButtons[0]);
@@ -181,7 +169,6 @@ describe("Inbox workspace", () => {
 
   it("keeps a sent message when navigating to Today and back", async () => {
     const user = userEvent.setup();
-    seedSession("staff");
     renderApp("/inbox/conv_anna");
 
     const textarea = await screen.findByLabelText("Message");
