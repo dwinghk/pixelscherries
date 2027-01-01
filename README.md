@@ -2,21 +2,22 @@
 
 Web dashboard for **BookingSys**, a WhatsApp-first booking and CRM product for massage shops. The interface is built around the shop's daily work: the calendar, the WhatsApp conversation and the client record should stay one click apart.
 
-This repository is the React frontend only. A Go backend (auth and API foundation) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. **The frontend is not wired to that API yet** — all screens currently run on typed local mock data and a mock login. See [Current status](#current-status).
+This repository is the React frontend only. A Go backend (auth and API foundation) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore and logout use that API. Product workspace data (Today, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
 
 ## Current status
 
 Implemented:
 
 - Role-aware product shell and role-based routing (`super_admin`, `shop_admin`, `staff`)
-- Mock login with three demo accounts and session persistence
+- Real login against the Go API, HttpOnly refresh-cookie session restore and logout
+- Browser hardening: production CSP/security headers, DOMPurify rich-text sanitization, link checks, Zod runtime validation and no session tokens in Web Storage
 - **Today** workspace: KPI cards, today's schedule, pending booking links, recent activity
 - **Inbox** on a mock inbox store: conversation list with search and filters, thread with message states, composer, template picker, 24-hour-window handling, client panel with internal notes, responsive three-pane layout
 - English and Traditional Chinese (zh-HK) product copy
 - Installable PWA shell with light/dark themes and a fixed forest accent
 - Vitest + Testing Library coverage for auth, routing, shell, Today, Inbox and formatting
 
-Placeholder ("Coming next") screens: Calendar, Clients, Services, Staff, Templates, Settings, platform Overview, Businesses and Audit log. The booking-proposal sheet, public confirm page, and real API integration are later slices.
+Placeholder ("Coming next") screens: Calendar, Clients, Services, Staff, Templates, Settings, platform Overview, Businesses and Audit log. The booking-proposal sheet, public confirm page, and product-data API integration are later slices.
 
 ## Tech stack
 
@@ -43,16 +44,16 @@ pnpm install
 pnpm dev
 ```
 
-The dev server uses `config.ts` and runs at <http://localhost:8081> (strict port). It binds to `localhost`; change `host` in `config.ts` only if you deliberately want LAN access.
+The dev server uses `config.ts` and runs at <http://localhost:8081> (strict port). It binds to `localhost`; change `host` in `config.ts` only if you deliberately want LAN access. In development the API origin defaults to `http://localhost:8080`; copy `.env.example` to `.env.local` to point at another backend.
 
 ```bash
-pnpm build      # tsc -b && vite build -> dist/
+VITE_API_BASE_URL=https://api.example.test pnpm build   # tsc -b && vite build -> dist/
 pnpm preview    # serve the build locally at http://localhost:4173
 ```
 
-### Demo accounts
+### Local API and demo accounts
 
-These are **frontend mock accounts**. The password is not checked against any server; it is the same `password` for all three.
+The sign-in form sends credentials to the Go API. To sign in locally, start the backend and create its development seed (see the [backend README](https://github.com/dwinghk/pixelscherries-api#readme); the frontend uses `http://localhost:8080` by default and the backend's local CORS default is `http://localhost:8081`). The dev seed creates:
 
 | Email | Name | Role | Home |
 |---|---|---|---|
@@ -60,13 +61,23 @@ These are **frontend mock accounts**. The password is not checked against any se
 | `staff@serenity.hk` | Mei Chan | `staff` | `/today` |
 | `super@platform.hk` | Kelvin Ho | `super_admin` | `/admin` |
 
-The session is stored under `auth-session-v1` in `localStorage`. A malformed stored session is treated as signed out.
+The dev password is `password` for all three. **These accounts exist only when the backend development seed has been run.** They are not hard-coded into the frontend and are not created in production; the production first super admin comes from the backend bootstrap env (see the backend README). The login screen does not offer demo-account shortcuts.
+
+## Authentication and browser security
+
+- The access token returned by login/refresh stays in JavaScript memory only. It is never written to `localStorage`, `sessionStorage`, a URL or a log. Callers receive only the validated `User` object.
+- The refresh token is the backend's `HttpOnly`, `SameSite=Lax` cookie, scoped to `/api/v1/auth`; production requires `Secure`. On page load the app calls `/api/v1/auth/refresh`, shows a loading screen while the session is resolved, and sends the user to the route for their role. A 401/network failure is a signed-out state, not a crash.
+- Logout waits for the server to revoke the session and clear the cookie. If that request fails, the app stays signed in and shows an error toast instead of pretending the user signed out.
+- API requests that carry cookies use `credentials: "include"`. The backend additionally rejects unsafe methods with a non-allowlisted `Origin` (or `Sec-Fetch-Site: cross-site` without an allowed Origin), on top of same-site cookie policy. Frontend and API must be deployed on the same site for refresh to work.
+- Production nginx sends a CSP with same-origin scripts, the configured API origin in `connect-src`, and locked-down `object-src`, `base-uri`, `form-action` and `frame-ancestors`. It also sends `nosniff`, frame denial, Referrer-Policy, Permissions-Policy and HSTS. Inline style remains allowed because the existing UI uses style attributes.
+- Rich text goes through DOMPurify and a branded `SafeHtml` type; paste and drop are sanitized before insertion. Only HTTP(S), mailto, tel and root/fragment/query-relative links are accepted. Theme/accent/locale/layout values read from Web Storage are Zod-validated with safe defaults.
+- Client-side role guards are navigation and UI only. They are not an authorization boundary; product APIs must enforce roles, tenant scope and ownership on the server.
 
 ## Routes and roles
 
 | Route | Access | Status |
 |---|---|---|
-| `/login` | public | Implemented (mock auth) |
+| `/login` | public | Implemented (real API auth) |
 | `/today` | shop_admin, staff | Implemented (mock data) |
 | `/inbox`, `/inbox/:conversationId` | shop_admin, staff | Implemented (mock store) |
 | `/calendar`, `/clients` | shop_admin, staff | Placeholder |
@@ -127,43 +138,65 @@ The inbox is a **session-only in-memory mock store**; reloading the page resets 
 
 ## Configuration
 
-There are currently **no runtime or build-time environment variables** read by the app (`import.meta.env` / `VITE_*` are unused). Dokploy/Environment settings can be left empty for this frontend.
+There is one public build-time variable:
+
+| Variable | Required | Value |
+|---|---|---|
+| `VITE_API_BASE_URL` | Production build: yes | Absolute API origin, e.g. `https://api.pixelswoods.com`. HTTPS is required except for loopback `http://localhost` / `http://127.0.0.1` during local tests. Paths, queries, fragments and credentials are rejected. |
+
+Vite bakes this value into the browser bundle. It is not a secret and must never hold a backend credential. Changing it requires a rebuild. The production build fails if the variable is missing or invalid, and the generated CSP `connect-src` uses the same API origin so the two cannot diverge.
+
+In development the value falls back to `http://localhost:8080`; copy `.env.example` to `.env.local` (gitignored) to override it. Example production build:
+
+```bash
+VITE_API_BASE_URL=https://api.pixelswoods.com pnpm build
+```
 
 Tooling configuration lives in `config.ts`:
 
 - dev server host `localhost`, port `8081`, strict port
 - preview host `localhost`, port `4173`, strict port
 
-When a real API client is added, use Vite `VITE_*` variables (for example an API base URL) and remember they are baked in at build time, so a rebuild is required after changing them. Do not put backend secrets in frontend env variables.
+The API client appends `/api/v1` itself. See the backend README for `CORS_ALLOWED_ORIGINS`, `COOKIE_SECURE` and the same-site deployment requirement.
 
 ## Testing and quality
 
 ```bash
-pnpm test          # Vitest (currently 39 test files / 175 tests)
+pnpm test          # Vitest (currently 43 test files / 230 tests)
 pnpm test:watch
 pnpm typecheck     # tsc -b --noEmit
 pnpm lint
-pnpm build
+VITE_API_BASE_URL=https://api.example.test pnpm build
 ```
 
-Tests cover mock auth and session handling, role-based routing and guards, the product shell, Today's staff scoping, Inbox list/search/filters, thread, composer states, client panel and formatting. Integration tests render the real `App` and routes against the mock store.
+Tests cover the real auth client contract (request shape, refresh coalescing, retry and error mapping, no token persistence), AuthProvider session states and logout failure, role-based routing and guards, browser security helpers, preference validation, rich-text sanitization, the product shell, Today's staff scoping, Inbox list/search/filters, thread, composer states, client panel and formatting. Integration tests render the real `App` with a test-only fake auth client and the mock product store; the production runtime contains no mock login credentials.
 
 ## Docker / Dokploy deployment
 
 The repository root contains a multi-stage `Dockerfile` and `nginx.conf`:
 
-- **Build stage**: Node 22 (Debian slim) + pnpm 11.25.0 → `pnpm install --frozen-lockfile` → `pnpm build`
+- **Build stage**: Node 22 (Debian slim) + pnpm 11.25.0 → `pnpm install --frozen-lockfile` → `pnpm build` with the `VITE_API_BASE_URL` build argument
 - **Runtime stage**: `nginx:1.27-alpine` serving `/usr/share/nginx/html` on **port 8080**
 - SPA history fallback (`try_files $uri $uri/ /index.html`) so deep links such as `/today` and `/inbox/conv_anna` survive a refresh
-- Long-lived immutable caching for Vite's hashed `/assets/*`; `sw.js` and `index.html` are served with `Cache-Control: no-cache`
+- Generated CSP and security headers applied at nginx server level; the API origin is taken from the same build argument
+- One-year caching for Vite's hashed `/assets/*`; `sw.js`, `registerSW.js` and `index.html` are served with `Cache-Control: no-cache`
 - `.dockerignore` excludes `node_modules`, `dist`, `.env*`, `.git`, docs and other local files
+
+The build fails if no valid API origin is supplied. The generated header file is copied into nginx and removed from the served web root.
 
 Build and smoke locally:
 
 ```bash
-docker build -t bookingsys-web .
-docker run --rm -p 8080:8080 bookingsys-web
-# open http://localhost:8080
+docker build --build-arg VITE_API_BASE_URL=http://localhost:18080 -t bookingsys-web .
+docker run --rm -p 18082:8080 bookingsys-web
+# open http://localhost:18082; start the Go API on http://localhost:18080 with
+# CORS_ALLOWED_ORIGINS=http://localhost:18082
+```
+
+For a production build use an HTTPS origin:
+
+```bash
+docker build --build-arg VITE_API_BASE_URL=https://api.pixelswoods.com -t bookingsys-web .
 ```
 
 Dokploy Application settings:
@@ -181,9 +214,9 @@ Dokploy Application settings:
 | Watch Paths / Submodules | empty / disabled |
 | Domain | HTTPS domain, e.g. `https://cherries.pixelswoods.com` |
 | Container Port | **8080** |
-| Environment | empty — no variables are required |
+| Environment | **Build-time variable** `VITE_API_BASE_URL=https://api.pixelswoods.com`, then Rebuild |
 
-The nginx config has no `/healthz` endpoint of its own; use `/` as the health-check path (SPA fallback returns `index.html` with 200). HTTPS is provided by Dokploy/Traefik. The Go backend's `CORS_ALLOWED_ORIGINS` must include this exact frontend origin (for example `https://cherries.pixelswoods.com`).
+The API origin must be set in Dokploy's build-time environment (not only runtime) and a Rebuild is required. The nginx config has no `/healthz` endpoint of its own; use `/` as the health-check path (SPA fallback returns `index.html` with 200). HTTPS is provided by Dokploy/Traefik. The Go backend's `CORS_ALLOWED_ORIGINS` must include this exact frontend origin (for example `https://cherries.pixelswoods.com`), and the frontend/API domains must be same-site for the `SameSite=Lax` refresh cookie (for example `cherries.pixelswoods.com` and `api.pixelswoods.com`).
 
 ## Project structure
 
@@ -193,14 +226,14 @@ src/
   components/layout/    ProductLayout, ProductSidebar, ProductTopbar, PageHeader, Breadcrumbs
   components/ui/        Shared UI kit (buttons, dialogs, tabs, drawer, inputs, toasts, ...)
   contexts/             Theme, locale, direction and layout preferences
-  features/auth/        Mock auth provider, demo users, roles, LoginPage
+  features/auth/        Real API client, AuthProvider, role helpers, LoginPage, loading screen
   features/today/       TodayPage + mock summary
   features/inbox/       InboxPage, conversation list, thread, composer, client panel,
                         mock store/selectors, date helpers, tests
   features/shell/       PlaceholderPage for upcoming screens
   i18n/                 en/zh resources, namespace list, translation tests
-  lib/                  cn, format, storage, sanitize, csv helpers
-  test/                 Vitest setup/helpers
+  lib/                  cn, format, validated storage, API-origin/CSP helpers, DOMPurify wrapper, csv helpers
+  test/                 Vitest setup/helpers and test-only auth fixtures/fake client
 public/                 favicon, PWA icons
 Dockerfile              multi-stage build → nginx
 nginx.conf              SPA fallback, caching, port 8080
@@ -210,9 +243,10 @@ Some legacy template modules remain under `src/features/{calendar,chat,crm,dashb
 
 ## Current limitations / next steps
 
-- **No real backend connection yet**: login is a frontend mock, data lives in mock arrays/stores, and there is no API client or TanStack Query. The Go API at [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) currently provides auth (login/refresh/logout/me) plus foundational schema; wiring the login and tokens is the next integration step.
+- **Only authentication is connected**: product data (Today, Inbox, calendar, clients, catalog, etc.) still lives in mock arrays/stores. There is no TanStack Query or product API client yet. The Go API at [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) currently provides auth (login/refresh/logout/me) plus foundational schema.
+- A real staff login receives a backend UUID `staffId`, while Today's mock schedule uses IDs such as `staff_mei`. Until scheduling data is served by the API, staff-scoped Today mock filtering may show no entries; shop admins see all mock entries.
 - **Placeholder routes** listed above have no product functionality yet.
 - No booking-proposal sheet, proposal bubble, public confirm page, calendar, clients, catalog/admin screens, notifications bell, or file attachments in this repo yet.
-- Inbox mock state resets on full page reload; auth session, locale and theme persist in `localStorage`.
+- Inbox mock state resets on full page reload. Locale/theme/layout preferences persist in `localStorage`; authentication restores through the HttpOnly refresh cookie, not Web Storage.
 - The PWA sends no business data offline; only the app shell is cached. Installed clients may need a reload/hard refresh after a new deployment when the service worker updates.
 - Accessibility and responsive behaviour follow the existing UI kit conventions (Radix primitives, focus rings, labelled controls); this README does not claim a formal WCAG audit.
