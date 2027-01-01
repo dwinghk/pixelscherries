@@ -12,7 +12,8 @@ export function buildSecurityHeaders(apiBaseUrl: string): string {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "font-src 'self'",
+    // Vite may inline small self-hosted font subsets as data: URLs.
+    "font-src 'self' data:",
     "connect-src 'self' " + apiOrigin,
     "manifest-src 'self'",
     "worker-src 'self'",

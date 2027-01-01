@@ -11,6 +11,7 @@ describe("buildSecurityHeaders", () => {
   it("keeps scripts same-origin while allowing the existing inline styles", () => {
     expect(headers).toContain("script-src 'self'");
     expect(headers).toContain("style-src 'self' 'unsafe-inline'");
+    expect(headers).toContain("font-src 'self' data:");
     expect(headers).not.toMatch(/script-src[^;]*(unsafe-inline|unsafe-eval)/);
   });
 
