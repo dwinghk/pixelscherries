@@ -1,3 +1,5 @@
+import admin from "./admin";
+
 export default {
   common: {
     appName: "BookingSys",
@@ -229,4 +231,5 @@ export default {
       },
     },
   },
+  admin,
 };

@@ -8,6 +8,9 @@ import { NotFoundPage } from "./NotFoundPage";
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const TodayPage = lazy(() => import("@/features/today/TodayPage"));
 const InboxPage = lazy(() => import("@/features/inbox/InboxPage"));
+const AdminOverviewPage = lazy(() => import("@/features/admin/AdminOverviewPage"));
+const AdminBusinessesPage = lazy(() => import("@/features/admin/AdminBusinessesPage"));
+const AdminBusinessDetailPage = lazy(() => import("@/features/admin/AdminBusinessDetailPage"));
 
 export function AppRoutes() {
   return (
@@ -34,8 +37,9 @@ export function AppRoutes() {
       {/* Platform admin */}
       <Route element={<RequireAuth roles={["super_admin"]} />}>
         <Route element={<ProductLayout />}>
-          <Route path="/admin" element={<PlaceholderPage titleKey="nav.adminOverview" />} />
-          <Route path="/admin/businesses" element={<PlaceholderPage titleKey="nav.adminBusinesses" />} />
+          <Route path="/admin" element={<AdminOverviewPage />} />
+          <Route path="/admin/businesses" element={<AdminBusinessesPage />} />
+          <Route path="/admin/businesses/:businessId" element={<AdminBusinessDetailPage />} />
           <Route path="/admin/audit" element={<PlaceholderPage titleKey="nav.adminAudit" />} />
         </Route>
       </Route>
