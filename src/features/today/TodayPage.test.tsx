@@ -44,7 +44,7 @@ function renderToday(role: Role) {
 describe("TodayPage", () => {
   it("shows the shop admin the full day at a glance", () => {
     renderToday("shop_admin");
-    expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Booking" })).toBeInTheDocument();
     for (const label of [
       "Today's appointments",
       "Awaiting confirmation",
@@ -77,7 +77,7 @@ describe("TodayPage", () => {
   it("renders in Traditional Chinese when the locale is zh", async () => {
     storage.set("locale-v2", "zh");
     renderToday("shop_admin");
-    expect(await screen.findByRole("heading", { name: "今日" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "預約" })).toBeInTheDocument();
     expect(screen.getByText("今日預約")).toBeInTheDocument();
     expect(screen.getByText("今日行程")).toBeInTheDocument();
   });

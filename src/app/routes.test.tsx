@@ -76,7 +76,7 @@ describe("product routes", () => {
     renderApp("/today", restored("shop_admin"));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
     expect(screen.getByTestId("product-shell")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Booking" })).toBeInTheDocument();
   });
 
   it("redirects staff away from admin-only pages", async () => {

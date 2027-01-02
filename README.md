@@ -2,7 +2,7 @@
 
 Web dashboard for **pixelscherries**, a WhatsApp-first booking and CRM product for massage shops. The interface is built around the shop's daily work: the calendar, the WhatsApp conversation and the client record should stay one click apart.
 
-This repository is the React frontend only. A Go backend (auth and platform-admin API) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore, logout and the super-admin screens use that API. Shop workspace data (Today, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
+This repository is the React frontend only. A Go backend (auth and platform-admin API) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore, logout and the super-admin screens use that API. Shop workspace data (Booking, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
 
 ## Current status
 
@@ -13,7 +13,7 @@ Implemented:
 - Three separate login portals: HQ Console (`super_admin`) at `/login/super-hq`, Business Office (`shop_admin`) at `/login/office`, and Team Desk (`staff`) at `/login`
 - Real super-admin workspace: overview, business search/detail, create with first owner and phone/WhatsApp contacts, plan/status changes, confirmed permanent delete and audit log
 - Browser hardening: production CSP/security headers, DOMPurify rich-text sanitization, link checks, Zod runtime validation and no session tokens in Web Storage
-- **Today** workspace: KPI cards, today's schedule, pending booking links, recent activity
+- **Booking** workspace (route `/today`): KPI cards, today's schedule, pending booking links, recent activity
 - **Inbox** on a mock inbox store: conversation list with search and filters, thread with message states, composer, template picker, 24-hour-window handling, client panel with internal notes, responsive three-pane layout
 - English and Traditional Chinese (zh-HK) product copy
 - Installable PWA shell with light/dark themes and a fixed forest accent
@@ -103,7 +103,7 @@ Guards:
 
 Navigation:
 
-- **Shop workspace** (`shop_admin`, `staff`): Today, Inbox, Calendar, Clients. `shop_admin` also sees Services, Staff, Templates, Settings.
+- **Shop workspace** (`shop_admin`, `staff`): Booking, Inbox, Calendar, Clients. `shop_admin` also sees Services, Staff, Templates, Settings.
 - **Platform admin** (`super_admin`): Overview, Businesses, Audit log.
 - **Topbar**: language switch (English / 繁體中文), theme toggle (light/dark), account menu with profile, language/theme entries and sign out.
 
@@ -118,9 +118,9 @@ The super-admin screens use real API data; they are not mock screens. The platfo
 - API requests from these pages use `AuthContext.apiFetch`, which keeps the access token out of components. A final unauthorized response clears the session; every admin operation is also rechecked against the current DB `super_admin` status on the backend.
 - **Not yet implemented:** WhatsApp message history, booking/appointment history, Meta WhatsApp API number/credential management, delete/purge of those future history tables, global platform settings, owner invite email/password reset and login audit events. The database cascade invariant requires future tenant history tables to be deleted with the business.
 
-## Today
+## Booking (`/today`)
 
-`src/features/today/TodayPage.tsx` shows today's shop summary built by `mock.ts` relative to the current time:
+`src/features/today/TodayPage.tsx` shows the Booking workspace: today's shop summary built by `mock.ts` relative to the current time:
 
 - KPI cards: today's appointments, awaiting confirmation, unread inbox, links expiring soon
 - Today's schedule with client, service, therapist, status and an "Open chat" link to the Inbox thread

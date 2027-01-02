@@ -47,17 +47,17 @@ function renderShell(user: User, initialPath = "/today", client: AuthClient = cr
 describe("ProductLayout", () => {
   it("shows shop-admin navigation including the admin group", () => {
     renderShell(testUserByRole("shop_admin"));
-    for (const name of ["Today", "Inbox", "Calendar", "Clients", "Services", "Staff", "Templates", "Settings"]) {
+    for (const name of ["Booking", "Inbox", "Calendar", "Clients", "Services", "Staff", "Templates", "Settings"]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
     expect(screen.queryByRole("link", { name: "Businesses" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Booking" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Today content")).toBeInTheDocument();
   });
 
   it("hides the admin group from staff", () => {
     renderShell(testUserByRole("staff"));
-    for (const name of ["Today", "Inbox", "Calendar", "Clients"]) {
+    for (const name of ["Booking", "Inbox", "Calendar", "Clients"]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
     for (const name of ["Services", "Staff", "Templates", "Settings"]) {
@@ -70,7 +70,7 @@ describe("ProductLayout", () => {
     for (const name of ["Overview", "Businesses", "Audit log"]) {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
-    expect(screen.queryByRole("link", { name: "Today" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Booking" })).not.toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByText("pixelscherries")).toBeInTheDocument();
   });
 
@@ -83,7 +83,7 @@ describe("ProductLayout", () => {
     const user = userEvent.setup();
     renderShell(TEST_USERS[0]);
     await user.click(screen.getByRole("button", { name: "Language" }));
-    expect(await screen.findByRole("link", { name: "今日" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "預約" })).toBeInTheDocument();
     expect(screen.getByText("Today content")).toBeInTheDocument();
   });
 

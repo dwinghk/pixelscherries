@@ -49,7 +49,7 @@ export default {
     sectionWorkspace: "Workspace",
     sectionAdmin: "Administration",
     sectionPlatform: "Platform",
-    today: "Today",
+    today: "Booking",
     inbox: "Inbox",
     clients: "Clients",
     services: "Services",
@@ -103,7 +103,7 @@ export default {
     workspacePanelBody: "Turn WhatsApp into your booking desk and keep the calendar and client record beside every chat.",
   },
   today: {
-    title: "Today",
+    title: "Booking",
     kpi: {
       appointmentsToday: "Today's appointments",
       awaitingConfirmation: "Awaiting confirmation",

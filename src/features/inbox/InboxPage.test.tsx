@@ -178,7 +178,7 @@ describe("Inbox workspace", () => {
       await within(await screen.findByTestId("thread")).findByText("Back in a moment")
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "Today" }));
+    await user.click(screen.getByRole("link", { name: "Booking" }));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
 
     await user.click(screen.getByRole("link", { name: "Inbox" }));

@@ -49,7 +49,7 @@ export default {
     sectionWorkspace: "工作台",
     sectionAdmin: "行政管理",
     sectionPlatform: "平台",
-    today: "今日",
+    today: "預約",
     inbox: "收件匣",
     clients: "客戶",
     services: "服務",
@@ -103,7 +103,7 @@ export default {
     workspacePanelBody: "將 WhatsApp 變成你的預約櫃檯，每一個對話旁邊就是日曆與客戶紀錄。",
   },
   today: {
-    title: "今日",
+    title: "預約",
     kpi: {
       appointmentsToday: "今日預約",
       awaitingConfirmation: "待客戶確認",
