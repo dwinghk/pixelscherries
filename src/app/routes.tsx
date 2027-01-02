@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { ProductLayout } from "@/components/layout/ProductLayout";
 import { PlaceholderPage } from "@/features/shell/PlaceholderPage";
 import { HomeRedirect, RequireAuth, RequireRole } from "./RouteGuards";
@@ -17,7 +17,7 @@ const AdminAuditPage = lazy(() => import("@/features/admin/AdminAuditPage"));
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login/crew" element={<Navigate to="/login" replace />} />
       {LOGIN_PORTALS.map((portal) => (
         <Route key={portal.role} path={portal.path} element={<LoginPage portal={portal.role} />} />
       ))}

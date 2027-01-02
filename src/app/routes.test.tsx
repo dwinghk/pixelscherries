@@ -32,17 +32,23 @@ function restored(role: Parameters<typeof testUserByRole>[0]): AuthClient {
 describe("product routes", () => {
   it("sends an anonymous visitor to the login page", async () => {
     renderApp("/today");
-    expect(await screen.findByRole("heading", { name: "Choose your sign-in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Team Desk" })).toBeInTheDocument();
     expect(screen.queryByTestId("today-page")).not.toBeInTheDocument();
   });
 
   it.each([
+    ["/login", "Team Desk"],
     ["/login/super-hq", "HQ Console"],
     ["/login/office", "Business Office"],
-    ["/login/crew", "Team Desk"],
   ])("renders the login portal at %s", async (path, heading) => {
     renderApp(path);
     expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  });
+
+  it("redirects the old crew login URL to /login", async () => {
+    renderApp("/login/crew");
+    expect(await screen.findByRole("heading", { name: "Team Desk" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
   });
 
@@ -57,7 +63,7 @@ describe("product routes", () => {
     renderApp("/today", createFakeAuthClient({ restore }));
 
     expect(screen.getByTestId("auth-loading")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Choose your sign-in" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Team Desk" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("today-page")).not.toBeInTheDocument();
 
     await act(async () => {

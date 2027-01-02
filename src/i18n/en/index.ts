@@ -69,9 +69,6 @@ export default {
     users: "Active Users",
   },
   auth: {
-    chooseTitle: "Choose your sign-in",
-    chooseSubtitle: "Select the workspace that matches your account.",
-    otherOptions: "Other sign-in options",
     portals: {
       superHq: {
         name: "HQ Console",

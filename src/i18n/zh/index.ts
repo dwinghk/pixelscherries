@@ -69,9 +69,6 @@ export default {
     users: "活躍用戶",
   },
   auth: {
-    chooseTitle: "選擇登入入口",
-    chooseSubtitle: "選擇符合你帳戶的工作台。",
-    otherOptions: "其他登入入口",
     portals: {
       superHq: {
         name: "總部控制台",

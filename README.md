@@ -10,7 +10,7 @@ Implemented:
 
 - Role-aware product shell and role-based routing (`super_admin`, `shop_admin`, `staff`)
 - Real login against the Go API, HttpOnly refresh-cookie session restore and logout
-- Three separate login portals: HQ Console (`super_admin`), Business Office (`shop_admin`) and Team Desk (`staff`), plus a `/login` chooser
+- Three separate login portals: HQ Console (`super_admin`) at `/login/super-hq`, Business Office (`shop_admin`) at `/login/office`, and Team Desk (`staff`) at `/login`
 - Real super-admin workspace: overview, business search/detail, create with first owner and phone/WhatsApp contacts, plan/status changes, confirmed permanent delete and audit log
 - Browser hardening: production CSP/security headers, DOMPurify rich-text sanitization, link checks, Zod runtime validation and no session tokens in Web Storage
 - **Today** workspace: KPI cards, today's schedule, pending booking links, recent activity
@@ -79,10 +79,10 @@ The dev password is `password` for all three. **These accounts exist only when t
 
 | Route | Access | Status |
 |---|---|---|
-| `/login` | public | Chooser for the three login portals |
 | `/login/super-hq` | public | HQ Console login (`super_admin` only) |
 | `/login/office` | public | Business Office login (`shop_admin` only) |
-| `/login/crew` | public | Team Desk login (`staff` only) |
+| `/login` | public | Team Desk login (`staff` only) |
+| `/login/crew` | public | Redirects to `/login` |
 | `/today` | shop_admin, staff | Implemented (mock data) |
 | `/inbox`, `/inbox/:conversationId` | shop_admin, staff | Implemented (mock store) |
 | `/calendar`, `/clients` | shop_admin, staff | Placeholder |
@@ -95,8 +95,8 @@ The dev password is `password` for all three. **These accounts exist only when t
 
 Guards:
 
-- Signed-out visitors to protected routes are sent to `/login`.
-- Each login page sends its expected role to `POST /api/v1/auth/login`; another level's valid account is rejected (`403 wrong_login_role`) without creating a session. `/login` links to the three portals.
+- Signed-out visitors to protected routes are sent to `/login`, which is the Team Desk login.
+- Each login page sends its expected role to `POST /api/v1/auth/login`; another level's valid account is rejected (`403 wrong_login_role`) without creating a session.
 - `super_admin` cannot enter shop routes (redirected to `/admin`); shop roles cannot enter platform routes (redirected to `/today`).
 - `staff` cannot enter shop-admin routes (redirected to `/today`).
 - Unknown conversation ids show a "Conversation not found" state with a link back to `/inbox`.

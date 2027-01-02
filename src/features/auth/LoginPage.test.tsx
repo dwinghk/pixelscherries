@@ -25,10 +25,9 @@ function renderLogin(client: AuthClient = createFakeAuthClient(), path = "/login
         <AuthProvider client={client} initialUser={null}>
           <MemoryRouter initialEntries={[path]}>
             <Routes>
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/login" element={<LoginPage portal="staff" />} />
               <Route path="/login/super-hq" element={<LoginPage portal="super_admin" />} />
               <Route path="/login/office" element={<LoginPage portal="shop_admin" />} />
-              <Route path="/login/crew" element={<LoginPage portal="staff" />} />
               <Route path="/today" element={<div>Today destination</div>} />
               <Route path="/admin" element={<div>Admin destination</div>} />
             </Routes>
@@ -40,21 +39,10 @@ function renderLogin(client: AuthClient = createFakeAuthClient(), path = "/login
 }
 
 describe("LoginPage", () => {
-  it("shows the three portal choices at /login", () => {
-    renderLogin(createFakeAuthClient(), "/login");
-
-    expect(screen.getByRole("heading", { name: "Choose your sign-in" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /HQ Console/ })).toHaveAttribute("href", "/login/super-hq");
-    expect(screen.getByRole("link", { name: /Business Office/ })).toHaveAttribute("href", "/login/office");
-    expect(screen.getByRole("link", { name: /Team Desk/ })).toHaveAttribute("href", "/login/crew");
-    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
-  });
-
   it.each([
-    ["/login/super-hq", "HQ Console", "Sign in to manage the platform."],
+    ["/login", "Team Desk", "Sign in to open your team workspace."],
     ["/login/office", "Business Office", "Sign in to manage your company."],
-    ["/login/crew", "Team Desk", "Sign in to open your team workspace."],
+    ["/login/super-hq", "HQ Console", "Sign in to manage the platform."],
   ])("renders the %s sign-in form", (path, heading, subtitle) => {
     renderLogin(createFakeAuthClient(), path);
 
@@ -138,7 +126,7 @@ describe("LoginPage", () => {
 
   it("lands staff on Today from the crew portal", async () => {
     const user = userEvent.setup();
-    renderLogin(createFakeAuthClient(), "/login/crew");
+    renderLogin(createFakeAuthClient(), "/login");
     await user.type(screen.getByLabelText("Email"), "staff@serenity.hk");
     await user.type(screen.getByLabelText("Password"), "password");
     await user.click(screen.getByRole("button", { name: "Sign in" }));

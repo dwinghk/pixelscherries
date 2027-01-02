@@ -133,7 +133,7 @@ describe("Inbox workspace", () => {
 
   it("guards the inbox for signed-out and super-admin visitors", async () => {
     const first = renderApp("/inbox", null);
-    expect(await screen.findByRole("heading", { name: "Choose your sign-in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Team Desk" })).toBeInTheDocument();
     expect(screen.queryByTestId("conversation-list")).not.toBeInTheDocument();
     first.unmount();
 
