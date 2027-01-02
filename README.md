@@ -176,7 +176,7 @@ The API client appends `/api/v1` itself. See the backend README for `CORS_ALLOWE
 ## Testing and quality
 
 ```bash
-pnpm test          # Vitest (currently 51 test files / 264 tests)
+pnpm test          # Vitest (currently 51 test files / 269 tests)
 pnpm test:watch
 pnpm typecheck     # tsc -b --noEmit
 pnpm lint
