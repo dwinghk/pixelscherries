@@ -1,6 +1,6 @@
-# BookingSys Frontend
+# pixelscherries Frontend
 
-Web dashboard for **BookingSys**, a WhatsApp-first booking and CRM product for massage shops. The interface is built around the shop's daily work: the calendar, the WhatsApp conversation and the client record should stay one click apart.
+Web dashboard for **pixelscherries**, a WhatsApp-first booking and CRM product for massage shops. The interface is built around the shop's daily work: the calendar, the WhatsApp conversation and the client record should stay one click apart.
 
 This repository is the React frontend only. A Go backend (auth and platform-admin API) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore, logout and the super-admin screens use that API. Shop workspace data (Today, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
 

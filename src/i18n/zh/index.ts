@@ -2,7 +2,7 @@ import admin from "./admin";
 
 export default {
   common: {
-    appName: "BookingSys",
+    appName: "pixelscherries",
     search: "搜尋",
     account: "帳戶",
     notifications: "通知",

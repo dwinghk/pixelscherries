@@ -71,7 +71,7 @@ describe("ProductLayout", () => {
       expect(screen.getByRole("link", { name })).toBeInTheDocument();
     }
     expect(screen.queryByRole("link", { name: "Today" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByText("BookingSys")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("pixelscherries")).toBeInTheDocument();
   });
 
   it("forces the forest accent", () => {

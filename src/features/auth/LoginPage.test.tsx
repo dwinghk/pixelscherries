@@ -48,6 +48,7 @@ describe("LoginPage", () => {
 
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
     expect(screen.getByText(subtitle)).toBeInTheDocument();
+    expect(screen.getAllByText("pixelscherries").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText("Password")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();

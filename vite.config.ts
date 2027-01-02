@@ -58,8 +58,8 @@ export default defineConfig(({ command, mode }) => {
         injectRegister: "auto",
         includeAssets: ["favicon-32.png", "apple-touch-icon.png"],
         manifest: {
-          name: "BookingSys",
-          short_name: "BookingSys",
+          name: "pixelscherries",
+          short_name: "pixelscherries",
           description: "WhatsApp-first booking desk for massage shops",
           theme_color: "#0f766e",
           background_color: "#f8fafc",
