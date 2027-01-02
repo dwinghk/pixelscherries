@@ -9,6 +9,15 @@ export default {
     saving: "儲存中…",
     close: "關閉",
   },
+  validation: {
+    name: "請輸入公司名稱。",
+    slug: "只可使用小寫英文字母、數字及連字號。",
+    ownerName: "請輸入負責人姓名。",
+    email: "請輸入有效的電郵地址。",
+    password: "密碼最少需要 12 個字元。",
+    contact: "請使用國際格式，例如 +85291234567。",
+    plan: "只可使用小寫英文字母、數字、底線或連字號。",
+  },
   status: {
     active: "啟用中",
     suspended: "已暫停",
@@ -130,6 +139,7 @@ export default {
     deleteSuccess: "公司已刪除。",
     deleteError: "無法刪除公司。",
     deleteNotFound: "此公司已不存在。",
+    saveError: "無法更新公司。",
   },
   audit: {
     title: "審計紀錄",

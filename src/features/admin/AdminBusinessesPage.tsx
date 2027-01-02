@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { TBody, THead, TRow, Table, Td, Th } from "@/components/ui/table";
+import { useToast } from "@/components/ui/toast-provider";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatDateTime } from "@/lib/format";
 import { listAdminBusinesses } from "./api";
 import { AdminErrorState, AdminLoadingState, AdminStatusBadge } from "./AdminComponents";
+import { NewBusinessDialog } from "./NewBusinessDialog";
 import type { BusinessStatus } from "./types";
 import { useAdminQuery } from "./useAdminQuery";
 
@@ -20,10 +22,13 @@ type StatusFilter = "" | BusinessStatus;
 export default function AdminBusinessesPage() {
   const { t } = useTranslation();
   const { locale } = useLocale();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [searchInput, setSearchInput] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
   const [page, setPage] = useState(1);
+  const [creating, setCreating] = useState(false);
   const { data, loading, error, reload } = useAdminQuery(
     (apiFetch) => listAdminBusinesses(apiFetch, { query, status, page, perPage: 20 }),
     [query, status, page]
@@ -36,7 +41,11 @@ export default function AdminBusinessesPage() {
 
   return (
     <div data-testid="admin-businesses-page">
-      <PageHeader title={t("admin.businesses.title")} description={t("admin.businesses.description")} />
+      <PageHeader title={t("admin.businesses.title")} description={t("admin.businesses.description")}>
+        <Button type="button" onClick={() => setCreating(true)}>
+          {t("admin.businesses.newBusiness")}
+        </Button>
+      </PageHeader>
       <Card>
         <CardContent className="p-0">
           <div className="flex flex-wrap items-center gap-2 border-b border-border p-4">
@@ -125,6 +134,14 @@ export default function AdminBusinessesPage() {
           ) : null}
         </CardContent>
       </Card>
+      <NewBusinessDialog
+        open={creating}
+        onOpenChange={setCreating}
+        onCreated={(business) => {
+          toast(t("admin.create.success"));
+          navigate(`/admin/businesses/${business.id}`);
+        }}
+      />
     </div>
   );
 }

@@ -62,4 +62,14 @@ describe("AdminBusinessesPage", () => {
     );
     expect(await screen.findByText("No businesses found.")).toBeInTheDocument();
   });
+
+  it("opens the new business dialog from the page header", async () => {
+    const user = userEvent.setup();
+    const authorizedFetch = createAdminFetch(() =>
+      adminJsonResponse({ data: { items: [], page: 1, per_page: 20, total: 0, total_pages: 0 } })
+    );
+    renderAdminPage(<AdminBusinessesPage />, authorizedFetch);
+    await user.click(screen.getByRole("button", { name: "New business" }));
+    expect(await screen.findByRole("heading", { name: "New business" })).toBeInTheDocument();
+  });
 });

@@ -9,6 +9,15 @@ export default {
     saving: "Saving…",
     close: "Close",
   },
+  validation: {
+    name: "Enter a business name.",
+    slug: "Use lowercase letters, numbers and hyphens only.",
+    ownerName: "Enter the owner's name.",
+    email: "Enter a valid email address.",
+    password: "Use at least 12 characters.",
+    contact: "Use international format, for example +85291234567.",
+    plan: "Use lowercase letters, numbers, underscores or hyphens.",
+  },
   status: {
     active: "Active",
     suspended: "Suspended",
@@ -130,6 +139,7 @@ export default {
     deleteSuccess: "Business deleted.",
     deleteError: "Could not delete the business.",
     deleteNotFound: "This business no longer exists.",
+    saveError: "Could not update the business.",
   },
   audit: {
     title: "Audit log",
