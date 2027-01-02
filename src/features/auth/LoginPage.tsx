@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import type { AuthErrorCode } from "./api";
 import { AuthLoadingScreen } from "./AuthLoadingScreen";
 import { useAuth } from "./AuthContext";
-import { homeForRole } from "./roles";
+import { LOGIN_PORTALS, homeForRole } from "./roles";
+import type { Role } from "./types";
 
 const schema = z.object({
   email: z.string().min(1, "auth.emailRequired").email("auth.emailInvalid"),
@@ -24,6 +25,7 @@ const LOGIN_ERROR_KEYS: Record<AuthErrorCode, string> = {
   invalid_credentials: "auth.invalidCredentials",
   account_disabled: "auth.accountDisabled",
   business_unavailable: "auth.businessUnavailable",
+  wrong_login_role: "auth.wrongLoginRole",
   rate_limited: "auth.rateLimited",
   network_error: "auth.networkError",
   validation_error: "auth.unexpectedError",
@@ -32,7 +34,7 @@ const LOGIN_ERROR_KEYS: Record<AuthErrorCode, string> = {
   unauthorized: "auth.unexpectedError",
 };
 
-export default function LoginPage() {
+export default function LoginPage({ portal }: { portal?: Role }) {
   const { t } = useTranslation();
   const { user, status, login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -53,9 +55,11 @@ export default function LoginPage() {
     return <Navigate to={homeForRole(user.role)} replace />;
   }
 
+  const portalConfig = portal ? LOGIN_PORTALS.find((option) => option.role === portal) : undefined;
+
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
-    const result = await login(values.email, values.password);
+    const result = await login(values.email, values.password, portal);
     if (!result.ok) setServerError(LOGIN_ERROR_KEYS[result.error]);
   });
 
@@ -70,60 +74,95 @@ export default function LoginPage() {
             <span className="text-lg font-semibold text-foreground">{t("common.appName")}</span>
           </div>
 
-          <h1 className="mt-8 text-2xl font-bold text-foreground">{t("auth.signInTitle")}</h1>
-          <p className="mt-1 text-sm text-subtle-foreground">{t("auth.signInSubtitle")}</p>
+          <h1 className="mt-8 text-2xl font-bold text-foreground">
+            {portalConfig
+              ? t(`auth.portals.${portalConfig.copyKey}.name`)
+              : t("auth.chooseTitle")}
+          </h1>
+          <p className="mt-1 text-sm text-subtle-foreground">
+            {portalConfig
+              ? t(`auth.portals.${portalConfig.copyKey}.description`)
+              : t("auth.chooseSubtitle")}
+          </p>
 
-          <form className="mt-6 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-            {serverError && (
-              <Alert variant="danger" role="alert">
-                {t(serverError)}
-              </Alert>
-            )}
+          {portalConfig ? (
+            <>
+              <Link
+                to="/login"
+                className="mt-4 inline-block text-sm font-medium text-brand hover:underline"
+              >
+                {t("auth.otherOptions")}
+              </Link>
+              <form className="mt-4 flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+                {serverError && (
+                  <Alert variant="danger" role="alert">
+                    {t(serverError)}
+                  </Alert>
+                )}
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="login-email" className="text-sm font-medium text-muted-foreground">
-                {t("auth.emailLabel")}
-              </label>
-              <Input
-                id="login-email"
-                type="email"
-                autoComplete="username"
-                placeholder={t("auth.emailPlaceholder")}
-                aria-invalid={errors.email ? true : undefined}
-                aria-describedby={errors.email ? "login-email-error" : undefined}
-                {...register("email")}
-              />
-              {errors.email?.message && (
-                <p id="login-email-error" className="text-xs text-danger-foreground">
-                  {t(errors.email.message)}
-                </p>
-              )}
-            </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="login-email" className="text-sm font-medium text-muted-foreground">
+                    {t("auth.emailLabel")}
+                  </label>
+                  <Input
+                    id="login-email"
+                    type="email"
+                    autoComplete="username"
+                    placeholder={t("auth.emailPlaceholder")}
+                    aria-invalid={errors.email ? true : undefined}
+                    aria-describedby={errors.email ? "login-email-error" : undefined}
+                    {...register("email")}
+                  />
+                  {errors.email?.message && (
+                    <p id="login-email-error" className="text-xs text-danger-foreground">
+                      {t(errors.email.message)}
+                    </p>
+                  )}
+                </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="login-password" className="text-sm font-medium text-muted-foreground">
-                {t("auth.passwordLabel")}
-              </label>
-              <Input
-                id="login-password"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("auth.passwordPlaceholder")}
-                aria-invalid={errors.password ? true : undefined}
-                aria-describedby={errors.password ? "login-password-error" : undefined}
-                {...register("password")}
-              />
-              {errors.password?.message && (
-                <p id="login-password-error" className="text-xs text-danger-foreground">
-                  {t(errors.password.message)}
-                </p>
-              )}
-            </div>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="login-password" className="text-sm font-medium text-muted-foreground">
+                    {t("auth.passwordLabel")}
+                  </label>
+                  <Input
+                    id="login-password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder={t("auth.passwordPlaceholder")}
+                    aria-invalid={errors.password ? true : undefined}
+                    aria-describedby={errors.password ? "login-password-error" : undefined}
+                    {...register("password")}
+                  />
+                  {errors.password?.message && (
+                    <p id="login-password-error" className="text-xs text-danger-foreground">
+                      {t(errors.password.message)}
+                    </p>
+                  )}
+                </div>
 
-            <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
-              {isSubmitting ? t("auth.signingIn") : t("auth.signInButton")}
-            </Button>
-          </form>
+                <Button type="submit" className="mt-2 w-full" disabled={isSubmitting}>
+                  {isSubmitting ? t("auth.signingIn") : t("auth.signInButton")}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <nav className="mt-6 flex flex-col gap-3" aria-label={t("auth.chooseTitle")}>
+              {LOGIN_PORTALS.map((option) => (
+                <Link
+                  key={option.role}
+                  to={option.path}
+                  className="rounded-xl border border-border-strong bg-surface px-4 py-3 shadow-card transition-colors hover:bg-surface-muted"
+                >
+                  <span className="block text-sm font-semibold text-foreground">
+                    {t(`auth.portals.${option.copyKey}.name`)}
+                  </span>
+                  <span className="mt-1 block text-xs text-subtle-foreground">
+                    {t(`auth.portals.${option.copyKey}.description`)}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
       </div>
 

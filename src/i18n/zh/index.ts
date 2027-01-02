@@ -69,8 +69,23 @@ export default {
     users: "活躍用戶",
   },
   auth: {
-    signInTitle: "登入",
-    signInSubtitle: "使用你的店舖帳戶進入工作台。",
+    chooseTitle: "選擇登入入口",
+    chooseSubtitle: "選擇符合你帳戶的工作台。",
+    otherOptions: "其他登入入口",
+    portals: {
+      superHq: {
+        name: "總部控制台",
+        description: "登入以管理平台。",
+      },
+      office: {
+        name: "公司辦公室",
+        description: "登入以管理公司。",
+      },
+      crew: {
+        name: "團隊工作台",
+        description: "登入以進入團隊工作台。",
+      },
+    },
     emailLabel: "電郵",
     emailPlaceholder: "name@shop.com",
     passwordLabel: "密碼",
@@ -83,6 +98,7 @@ export default {
     invalidCredentials: "電郵或密碼不正確。",
     accountDisabled: "此帳戶已被停用。",
     businessUnavailable: "此公司目前無法使用。",
+    wrongLoginRole: "此帳戶不可經這個頁面登入。",
     rateLimited: "登入嘗試次數過多，請稍後再試。",
     networkError: "無法連接伺服器，請檢查網絡後再試。",
     unexpectedError: "發生錯誤，請再試一次。",

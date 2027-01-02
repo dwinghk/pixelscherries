@@ -4,6 +4,7 @@ import { ProductLayout } from "@/components/layout/ProductLayout";
 import { PlaceholderPage } from "@/features/shell/PlaceholderPage";
 import { HomeRedirect, RequireAuth, RequireRole } from "./RouteGuards";
 import { NotFoundPage } from "./NotFoundPage";
+import { LOGIN_PORTALS } from "@/features/auth/roles";
 
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const TodayPage = lazy(() => import("@/features/today/TodayPage"));
@@ -17,6 +18,9 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      {LOGIN_PORTALS.map((portal) => (
+        <Route key={portal.role} path={portal.path} element={<LoginPage portal={portal.role} />} />
+      ))}
 
       {/* Shop workspace */}
       <Route element={<RequireAuth roles={["shop_admin", "staff"]} />}>

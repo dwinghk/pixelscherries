@@ -116,6 +116,20 @@ describe("HttpAuthClient", () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it("sends the selected portal role with the login request", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(authPayload()));
+    const client = new HttpAuthClient(baseUrl);
+
+    await client.login("admin@serenity.hk", "password", "shop_admin");
+
+    const [, init] = requestAt(fetchMock, 0);
+    expect(JSON.parse(String(init.body))).toEqual({
+      email: "admin@serenity.hk",
+      password: "password",
+      role: "shop_admin",
+    });
+  });
+
   it("restores from the refresh cookie without an Authorization header and returns null on 401", async () => {
     const client = new HttpAuthClient(baseUrl);
     fetchMock.mockResolvedValueOnce(jsonResponse(authPayload(tokenTwo)));
@@ -293,6 +307,7 @@ describe("HttpAuthClient", () => {
     [401, "invalid_credentials", "invalid_credentials"],
     [403, "account_disabled", "account_disabled"],
     [403, "business_unavailable", "business_unavailable"],
+    [403, "wrong_login_role", "wrong_login_role"],
     [429, "rate_limited", "rate_limited"],
     [400, "validation_error", "validation_error"],
     [500, "internal_error", "server_error"],

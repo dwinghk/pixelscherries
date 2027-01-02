@@ -15,7 +15,7 @@ import {
   type AuthClient,
   type AuthErrorCode,
 } from "./api";
-import type { User } from "./types";
+import type { Role, User } from "./types";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
@@ -26,7 +26,7 @@ export type LoginResult =
 interface AuthContextValue {
   user: User | null;
   status: AuthStatus;
-  login: (email: string, password: string) => Promise<LoginResult>;
+  login: (email: string, password: string, requiredRole?: Role) => Promise<LoginResult>;
   logout: () => Promise<boolean>;
   apiFetch: ApiFetch;
 }
@@ -67,9 +67,9 @@ export function AuthProvider({
   }, [authClient, initialUser]);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<LoginResult> => {
+    async (email: string, password: string, requiredRole?: Role): Promise<LoginResult> => {
       try {
-        const nextUser = await authClient.login(email, password);
+        const nextUser = await authClient.login(email, password, requiredRole);
         setUser(nextUser);
         setStatus("authenticated");
         return { ok: true, user: nextUser };

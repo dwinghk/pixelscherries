@@ -69,8 +69,23 @@ export default {
     users: "Active Users",
   },
   auth: {
-    signInTitle: "Sign in",
-    signInSubtitle: "Use your shop account to open the workspace.",
+    chooseTitle: "Choose your sign-in",
+    chooseSubtitle: "Select the workspace that matches your account.",
+    otherOptions: "Other sign-in options",
+    portals: {
+      superHq: {
+        name: "HQ Console",
+        description: "Sign in to manage the platform.",
+      },
+      office: {
+        name: "Business Office",
+        description: "Sign in to manage your company.",
+      },
+      crew: {
+        name: "Team Desk",
+        description: "Sign in to open your team workspace.",
+      },
+    },
     emailLabel: "Email",
     emailPlaceholder: "name@shop.com",
     passwordLabel: "Password",
@@ -83,6 +98,7 @@ export default {
     invalidCredentials: "Email or password is incorrect.",
     accountDisabled: "This account is disabled.",
     businessUnavailable: "This business is currently unavailable.",
+    wrongLoginRole: "This account cannot sign in from this login page.",
     rateLimited: "Too many sign-in attempts. Please wait a moment and try again.",
     networkError: "Cannot reach the server. Check your connection and try again.",
     unexpectedError: "Something went wrong. Please try again.",

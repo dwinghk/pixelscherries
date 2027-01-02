@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { parseApiBaseUrl } from "@/lib/api-url";
 import { getApiBaseUrl } from "./api-config";
-import { roleSchema, userStatusSchema, type User } from "./types";
+import { roleSchema, userStatusSchema, type Role, type User } from "./types";
 
 export type AuthErrorCode =
   | "invalid_credentials"
@@ -12,7 +12,8 @@ export type AuthErrorCode =
   | "server_error"
   | "validation_error"
   | "unauthorized"
-  | "business_unavailable";
+  | "business_unavailable"
+  | "wrong_login_role";
 
 export type ApiFetch = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -27,7 +28,7 @@ export class AuthApiError extends Error {
 }
 
 export interface AuthClient {
-  login(email: string, password: string): Promise<User>;
+  login(email: string, password: string, requiredRole?: Role): Promise<User>;
   restore(): Promise<User | null>;
   logout(): Promise<void>;
   me(): Promise<User>;
@@ -84,6 +85,7 @@ function mapErrorCode(status: number, backendCode?: string): AuthErrorCode {
     case "invalid_credentials":
     case "account_disabled":
     case "business_unavailable":
+    case "wrong_login_role":
     case "rate_limited":
     case "validation_error":
       return backendCode;
@@ -144,12 +146,16 @@ export class HttpAuthClient implements AuthClient {
     return parsed.data.data.user;
   }
 
-  async login(email: string, password: string): Promise<User> {
+  async login(email: string, password: string, requiredRole?: Role): Promise<User> {
     const response = await this.request("/auth/login", {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: email.trim(), password }),
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+        ...(requiredRole ? { role: requiredRole } : {}),
+      }),
     });
     if (!response.ok) throw await this.errorFromResponse(response);
     return this.parseAuth(response);

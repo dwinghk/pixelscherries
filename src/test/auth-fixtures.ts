@@ -44,10 +44,11 @@ export function testUserByRole(role: Role): User {
 
 export function createFakeAuthClient(overrides: Partial<AuthClient> = {}): AuthClient {
   return {
-    login: async (email, password) => {
+    login: async (email, password, requiredRole) => {
       const normalized = email.trim().toLowerCase();
       const user = TEST_USERS.find((candidate) => candidate.email.toLowerCase() === normalized);
       if (!user || password !== TEST_PASSWORD) throw new AuthApiError("invalid_credentials");
+      if (requiredRole && user.role !== requiredRole) throw new AuthApiError("wrong_login_role");
       return user;
     },
     restore: async () => null,
