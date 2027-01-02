@@ -152,3 +152,34 @@ describe("AdminBusinessDetailPage edits", () => {
     expect(calls[1]).toBe(JSON.stringify({ status: "active" }));
   });
 });
+
+describe("AdminBusinessDetailPage delete", () => {
+  it("deletes after typing the exact name and returns to the list", async () => {
+    let deletes = 0;
+    const authorizedFetch = createAdminFetch((_path, init) => {
+      if (init?.method === "DELETE") {
+        deletes += 1;
+        return new Response(null, { status: 204 });
+      }
+      return adminJsonResponse({ data: detail });
+    });
+    const user = userEvent.setup();
+    renderAdminPage(
+      <Routes>
+        <Route path="/admin/businesses/:businessId" element={<AdminBusinessDetailPage />} />
+        <Route path="/admin/businesses" element={<div>Businesses destination</div>} />
+      </Routes>,
+      authorizedFetch,
+      "/admin/businesses/biz-1"
+    );
+    await screen.findByRole("heading", { name: "Serenity Massage" });
+
+    await user.click(screen.getByRole("button", { name: "Delete business" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Business name"), "Serenity Massage");
+    await user.click(within(dialog).getByRole("button", { name: "Permanently delete" }));
+
+    expect(await screen.findByText("Businesses destination")).toBeInTheDocument();
+    expect(deletes).toBe(1);
+  });
+});

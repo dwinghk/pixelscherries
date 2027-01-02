@@ -15,6 +15,7 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { formatDateTime } from "@/lib/format";
 import { getAdminBusiness, updateAdminBusiness } from "./api";
 import { AdminErrorState, AdminLoadingState, AdminStatusBadge } from "./AdminComponents";
+import { DeleteBusinessDialog } from "./DeleteBusinessDialog";
 import type { UpdateBusinessInput } from "./types";
 import { useAdminQuery } from "./useAdminQuery";
 
@@ -35,6 +36,7 @@ export default function AdminBusinessDetailPage() {
   const [updating, setUpdating] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [statusAction, setStatusAction] = useState<"suspend" | "reactivate" | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   useEffect(() => {
     if (!data) return;
@@ -175,6 +177,17 @@ export default function AdminBusinessDetailPage() {
               </CardContent>
             </Card>
           </div>
+          <Card className="mt-4 border-danger/30">
+            <CardHeader><CardTitle>{t("admin.detailEdit.deleteTitle")}</CardTitle></CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3">
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {t("admin.detailEdit.deleteDescription")}
+              </p>
+              <Button type="button" variant="danger" onClick={() => setDeleteOpen(true)}>
+                {t("admin.detailEdit.delete")}
+              </Button>
+            </CardContent>
+          </Card>
           <ConfirmDialog
             open={statusAction !== null}
             title={statusAction === "suspend" ? t("admin.detailEdit.suspendConfirm") : t("admin.detailEdit.reactivate")}
@@ -190,6 +203,16 @@ export default function AdminBusinessDetailPage() {
                 setStatusAction(null);
                 void mutate({ status: "active" }, "admin.detailEdit.reactivated");
               }
+            }}
+          />
+          <DeleteBusinessDialog
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            businessId={businessId}
+            businessName={data.name}
+            onDeleted={() => {
+              toast(t("admin.detailEdit.deleteSuccess"));
+              navigate("/admin/businesses");
             }}
           />
         </>
