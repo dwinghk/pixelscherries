@@ -80,6 +80,7 @@ export default {
     passwordRequired: "Enter your password.",
     invalidCredentials: "Email or password is incorrect.",
     accountDisabled: "This account is disabled.",
+    businessUnavailable: "This business is currently unavailable.",
     rateLimited: "Too many sign-in attempts. Please wait a moment and try again.",
     networkError: "Cannot reach the server. Check your connection and try again.",
     unexpectedError: "Something went wrong. Please try again.",

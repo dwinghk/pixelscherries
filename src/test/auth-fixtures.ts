@@ -55,6 +55,9 @@ export function createFakeAuthClient(overrides: Partial<AuthClient> = {}): AuthC
     me: async () => {
       throw new AuthApiError("unauthorized");
     },
+    authorizedFetch: async () => {
+      throw new AuthApiError("network_error");
+    },
     ...overrides,
   };
 }

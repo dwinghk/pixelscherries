@@ -23,6 +23,7 @@ type FormValues = z.infer<typeof schema>;
 const LOGIN_ERROR_KEYS: Record<AuthErrorCode, string> = {
   invalid_credentials: "auth.invalidCredentials",
   account_disabled: "auth.accountDisabled",
+  business_unavailable: "auth.businessUnavailable",
   rate_limited: "auth.rateLimited",
   network_error: "auth.networkError",
   validation_error: "auth.unexpectedError",

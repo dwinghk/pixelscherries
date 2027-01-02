@@ -80,6 +80,7 @@ export default {
     passwordRequired: "請輸入密碼。",
     invalidCredentials: "電郵或密碼不正確。",
     accountDisabled: "此帳戶已被停用。",
+    businessUnavailable: "此公司目前無法使用。",
     rateLimited: "登入嘗試次數過多，請稍後再試。",
     networkError: "無法連接伺服器，請檢查網絡後再試。",
     unexpectedError: "發生錯誤，請再試一次。",

@@ -182,4 +182,54 @@ describe("AuthProvider", () => {
     expect(second.result.current.user).toBeNull();
     expect(second.result.current.status).toBe("unauthenticated");
   });
+
+  it("forwards apiFetch and clears the session on final unauthorized", async () => {
+    const admin = testUserByRole("shop_admin");
+    const authorizedFetch = vi.fn(async () => new Response("{}", { status: 200 }));
+    const client = createFakeAuthClient({ authorizedFetch });
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: makeWrapper(client, admin),
+    });
+
+    let response: Response | undefined;
+    await act(async () => {
+      response = await result.current.apiFetch("/admin/overview");
+    });
+    expect(response?.status).toBe(200);
+    expect(authorizedFetch).toHaveBeenCalledWith("/admin/overview", undefined);
+
+    const rejecting = createFakeAuthClient({
+      authorizedFetch: async () => {
+        throw new AuthApiError("unauthorized");
+      },
+    });
+    const second = renderHook(() => useAuth(), {
+      wrapper: makeWrapper(rejecting, admin),
+    });
+    await act(async () => {
+      await expect(second.result.current.apiFetch("/admin/overview")).rejects.toMatchObject({
+        code: "unauthorized",
+      });
+    });
+    expect(second.result.current.user).toBeNull();
+    expect(second.result.current.status).toBe("unauthenticated");
+  });
+
+  it("keeps the session when a protected call fails for a non-auth reason", async () => {
+    const admin = testUserByRole("shop_admin");
+    const client = createFakeAuthClient({
+      authorizedFetch: async () => {
+        throw new AuthApiError("server_error");
+      },
+    });
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: makeWrapper(client, admin),
+    });
+
+    await expect(result.current.apiFetch("/admin/overview")).rejects.toMatchObject({
+      code: "server_error",
+    });
+    expect(result.current.user).toEqual(admin);
+    expect(result.current.status).toBe("authenticated");
+  });
 });

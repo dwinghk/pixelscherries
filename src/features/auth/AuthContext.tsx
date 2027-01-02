@@ -11,6 +11,7 @@ import {
 import {
   AuthApiError,
   createHttpAuthClient,
+  type ApiFetch,
   type AuthClient,
   type AuthErrorCode,
 } from "./api";
@@ -27,6 +28,7 @@ interface AuthContextValue {
   status: AuthStatus;
   login: (email: string, password: string) => Promise<LoginResult>;
   logout: () => Promise<boolean>;
+  apiFetch: ApiFetch;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -92,9 +94,24 @@ export function AuthProvider({
     return true;
   }, [authClient]);
 
+  const apiFetch = useCallback<ApiFetch>(
+    async (path, init) => {
+      try {
+        return await authClient.authorizedFetch(path, init);
+      } catch (error) {
+        if (error instanceof AuthApiError && error.code === "unauthorized") {
+          setUser(null);
+          setStatus("unauthenticated");
+        }
+        throw error;
+      }
+    },
+    [authClient]
+  );
+
   const value = useMemo(
-    () => ({ user, status, login, logout }),
-    [user, status, login, logout]
+    () => ({ user, status, login, logout, apiFetch }),
+    [user, status, login, logout, apiFetch]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

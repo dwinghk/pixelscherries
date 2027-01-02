@@ -185,6 +185,44 @@ describe("HttpAuthClient", () => {
     expect(header(secondMeInit, "Authorization")).toBe(`Bearer ${tokenTwo}`);
   });
 
+  it("exposes an authorized fetch for generic API paths with refresh-on-401", async () => {
+    const client = new HttpAuthClient(baseUrl);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(authPayload(tokenOne)))
+      .mockResolvedValueOnce(errorResponse(401, "unauthorized"))
+      .mockResolvedValueOnce(jsonResponse(authPayload(tokenTwo)))
+      .mockResolvedValueOnce(jsonResponse({ data: { ok: true } }));
+
+    await client.login("admin@serenity.hk", "password");
+    const response = await client.authorizedFetch("/admin/overview");
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const [firstURL, firstInit] = requestAt(fetchMock, 1);
+    expect(firstURL).toBe(`${baseUrl}/api/v1/admin/overview`);
+    expect(header(firstInit, "Authorization")).toBe(`Bearer ${tokenOne}`);
+    expect(firstInit.credentials).toBeUndefined();
+    const [refreshURL, refreshInit] = requestAt(fetchMock, 2);
+    expect(refreshURL).toBe(`${baseUrl}/api/v1/auth/refresh`);
+    expect(refreshInit.credentials).toBe("include");
+    const [, retryInit] = requestAt(fetchMock, 3);
+    expect(header(retryInit, "Authorization")).toBe(`Bearer ${tokenTwo}`);
+  });
+
+  it("surfaces unauthorized after a failed refresh on a protected path", async () => {
+    const client = new HttpAuthClient(baseUrl);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(authPayload(tokenOne)))
+      .mockResolvedValueOnce(errorResponse(401, "unauthorized"))
+      .mockResolvedValueOnce(errorResponse(401, "invalid_refresh_token"));
+
+    await client.login("admin@serenity.hk", "password");
+
+    await expect(client.authorizedFetch("/admin/overview")).rejects.toMatchObject({
+      code: "unauthorized",
+    });
+  });
+
   it("coalesces concurrent restores into one refresh request", async () => {
     const client = new HttpAuthClient(baseUrl);
     fetchMock.mockResolvedValueOnce(jsonResponse(authPayload()));
@@ -254,6 +292,7 @@ describe("HttpAuthClient", () => {
   it.each([
     [401, "invalid_credentials", "invalid_credentials"],
     [403, "account_disabled", "account_disabled"],
+    [403, "business_unavailable", "business_unavailable"],
     [429, "rate_limited", "rate_limited"],
     [400, "validation_error", "validation_error"],
     [500, "internal_error", "server_error"],

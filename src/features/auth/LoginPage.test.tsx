@@ -66,6 +66,7 @@ describe("LoginPage", () => {
 
   it.each([
     ["account_disabled", "This account is disabled."],
+    ["business_unavailable", "This business is currently unavailable."],
     ["rate_limited", "Too many sign-in attempts. Please wait a moment and try again."],
     ["network_error", "Cannot reach the server. Check your connection and try again."],
   ] as const)("shows the %s login message", async (code, message) => {

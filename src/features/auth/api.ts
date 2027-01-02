@@ -11,7 +11,10 @@ export type AuthErrorCode =
   | "invalid_response"
   | "server_error"
   | "validation_error"
-  | "unauthorized";
+  | "unauthorized"
+  | "business_unavailable";
+
+export type ApiFetch = (path: string, init?: RequestInit) => Promise<Response>;
 
 export class AuthApiError extends Error {
   readonly code: AuthErrorCode;
@@ -28,6 +31,7 @@ export interface AuthClient {
   restore(): Promise<User | null>;
   logout(): Promise<void>;
   me(): Promise<User>;
+  authorizedFetch(path: string, init?: RequestInit): Promise<Response>;
 }
 
 const apiUserSchema = z
@@ -79,6 +83,7 @@ function mapErrorCode(status: number, backendCode?: string): AuthErrorCode {
   switch (backendCode) {
     case "invalid_credentials":
     case "account_disabled":
+    case "business_unavailable":
     case "rate_limited":
     case "validation_error":
       return backendCode;
@@ -222,6 +227,10 @@ export class HttpAuthClient implements AuthClient {
     const parsed = meEnvelopeSchema.safeParse(await this.readJson(response));
     if (!parsed.success) throw new AuthApiError("invalid_response");
     return parsed.data.data.user;
+  }
+
+  authorizedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+    return this.authorizedRequest(path, init);
   }
 }
 
