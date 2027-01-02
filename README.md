@@ -2,7 +2,7 @@
 
 Web dashboard for **BookingSys**, a WhatsApp-first booking and CRM product for massage shops. The interface is built around the shop's daily work: the calendar, the WhatsApp conversation and the client record should stay one click apart.
 
-This repository is the React frontend only. A Go backend (auth and API foundation) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore and logout use that API. Product workspace data (Today, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
+This repository is the React frontend only. A Go backend (auth and platform-admin API) lives in the separate [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) repository. Login, session restore, logout and the super-admin screens use that API. Shop workspace data (Today, Inbox, etc.) still runs on typed local mock data. See [Current status](#current-status).
 
 ## Current status
 
@@ -10,14 +10,15 @@ Implemented:
 
 - Role-aware product shell and role-based routing (`super_admin`, `shop_admin`, `staff`)
 - Real login against the Go API, HttpOnly refresh-cookie session restore and logout
+- Real super-admin workspace: overview, business search/detail, create with first owner and phone/WhatsApp contacts, plan/status changes, confirmed permanent delete and audit log
 - Browser hardening: production CSP/security headers, DOMPurify rich-text sanitization, link checks, Zod runtime validation and no session tokens in Web Storage
 - **Today** workspace: KPI cards, today's schedule, pending booking links, recent activity
 - **Inbox** on a mock inbox store: conversation list with search and filters, thread with message states, composer, template picker, 24-hour-window handling, client panel with internal notes, responsive three-pane layout
 - English and Traditional Chinese (zh-HK) product copy
 - Installable PWA shell with light/dark themes and a fixed forest accent
-- Vitest + Testing Library coverage for auth, routing, shell, Today, Inbox and formatting
+- Vitest + Testing Library coverage for auth, platform admin, routing, shell, Today, Inbox and formatting
 
-Placeholder ("Coming next") screens: Calendar, Clients, Services, Staff, Templates, Settings, platform Overview, Businesses and Audit log. The booking-proposal sheet, public confirm page, and product-data API integration are later slices.
+Placeholder ("Coming next") screens: Calendar, Clients, Services, Staff, Templates, Settings. The booking-proposal sheet, public confirm page, and shop product-data API integration (including WhatsApp/booking history) are later slices.
 
 ## Tech stack
 
@@ -82,7 +83,9 @@ The dev password is `password` for all three. **These accounts exist only when t
 | `/inbox`, `/inbox/:conversationId` | shop_admin, staff | Implemented (mock store) |
 | `/calendar`, `/clients` | shop_admin, staff | Placeholder |
 | `/services`, `/staff`, `/templates`, `/settings` | shop_admin | Placeholder |
-| `/admin`, `/admin/businesses`, `/admin/audit` | super_admin | Placeholder |
+| `/admin` | super_admin | Implemented (real API) |
+| `/admin/businesses`, `/admin/businesses/:businessId` | super_admin | Implemented (real API) |
+| `/admin/audit` | super_admin | Implemented (real API) |
 | `/` | — | Redirects to the signed-in role's home (or `/login`) |
 | `*` | — | 404 page |
 
@@ -98,6 +101,17 @@ Navigation:
 - **Shop workspace** (`shop_admin`, `staff`): Today, Inbox, Calendar, Clients. `shop_admin` also sees Services, Staff, Templates, Settings.
 - **Platform admin** (`super_admin`): Overview, Businesses, Audit log.
 - **Topbar**: language switch (English / 繁體中文), theme toggle (light/dark), account menu with profile, language/theme entries and sign out.
+
+## Platform admin
+
+The super-admin screens use real API data; they are not mock screens. The platform uses a separate route tree and role guard.
+
+- **Overview** shows active/suspended companies, clients and staff counts, recent companies and suspended-company attention items. Booking, message and appointment-revenue metrics are not displayed until those domains exist.
+- **Businesses** supports server-side search/status filter/pagination and a "New business" two-step dialog: company data (name, slug, timezone, currency, plan, E.164 phone and WhatsApp) then the first `shop_admin` owner (name, email, temporary password). The API hashes the password and never returns it.
+- **Business detail** shows profile, owner, usage counts; edits contacts/plan; suspends/reactivates with confirmation; and has a danger zone for permanent deletion. Deletion requires typing the exact company name, removes the company and all current tenant data in one transaction, and retains audit logs. It does not touch another company.
+- **Audit log** is filterable by actor, action and Hong Kong calendar-day range and is paginated. Metadata is shown as text, never HTML. Actions include business create/update/plan/status/delete. Each action snapshots the company name and slug, so deleted-company history stays readable.
+- API requests from these pages use `AuthContext.apiFetch`, which keeps the access token out of components. A final unauthorized response clears the session; every admin operation is also rechecked against the current DB `super_admin` status on the backend.
+- **Not yet implemented:** WhatsApp message history, booking/appointment history, Meta WhatsApp API number/credential management, delete/purge of those future history tables, global platform settings, owner invite email/password reset and login audit events. The database cascade invariant requires future tenant history tables to be deleted with the business.
 
 ## Today
 
@@ -162,14 +176,14 @@ The API client appends `/api/v1` itself. See the backend README for `CORS_ALLOWE
 ## Testing and quality
 
 ```bash
-pnpm test          # Vitest (currently 43 test files / 232 tests)
+pnpm test          # Vitest (currently 51 test files / 264 tests)
 pnpm test:watch
 pnpm typecheck     # tsc -b --noEmit
 pnpm lint
 VITE_API_BASE_URL=https://api.example.test pnpm build
 ```
 
-Tests cover the real auth client contract (request shape, refresh coalescing, retry and error mapping, no token persistence), AuthProvider session states and logout failure, role-based routing and guards, browser security helpers, preference validation, rich-text sanitization, the product shell, Today's staff scoping, Inbox list/search/filters, thread, composer states, client panel and formatting. Integration tests render the real `App` with a test-only fake auth client and the mock product store; the production runtime contains no mock login credentials.
+Tests cover the real auth client contract (request shape, refresh coalescing, retry and error mapping, no token persistence), AuthProvider session states, logout failure and `apiFetch`, role-based routing and guards, the admin API client, overview/business/audit screens, business create/edit/delete flows, browser security helpers, preference validation, rich-text sanitization, the product shell, Today's staff scoping, Inbox list/search/filters, thread, composer states, client panel and formatting. Integration tests render the real `App` with a test-only fake auth client and the mock shop store; the production runtime contains no mock login credentials.
 
 ## Docker / Dokploy deployment
 
@@ -227,6 +241,7 @@ src/
   components/ui/        Shared UI kit (buttons, dialogs, tabs, drawer, inputs, toasts, ...)
   contexts/             Theme, locale, direction and layout preferences
   features/auth/        Real API client, AuthProvider, role helpers, LoginPage, loading screen
+  features/admin/       Super-admin API client, overview, business list/detail/create/delete, audit log
   features/today/       TodayPage + mock summary
   features/inbox/       InboxPage, conversation list, thread, composer, client panel,
                         mock store/selectors, date helpers, tests
@@ -243,10 +258,11 @@ Some legacy template modules remain under `src/features/{calendar,chat,crm,dashb
 
 ## Current limitations / next steps
 
-- **Only authentication is connected**: product data (Today, Inbox, calendar, clients, catalog, etc.) still lives in mock arrays/stores. There is no TanStack Query or product API client yet. The Go API at [pixelscherries-api](https://github.com/dwinghk/pixelscherries-api) currently provides auth (login/refresh/logout/me) plus foundational schema.
+- **Auth and super-admin are connected; shop product data is still mock**: Today, Inbox, calendar, clients, catalog and settings still live in mock arrays/stores. There is no TanStack Query. The Go API provides auth plus the platform-admin lifecycle and audit APIs.
+- WhatsApp message history, booking history and Meta WhatsApp number/credential management are not built in the backend yet. A deleted company removes all current tenant data (users/sessions, staff, services, clients, staff_services, working_hours); future tenant history tables must use cascading FKs, enforced by a schema test.
 - A real staff login receives a backend UUID `staffId`, while Today's mock schedule uses IDs such as `staff_mei`. Until scheduling data is served by the API, staff-scoped Today mock filtering may show no entries; shop admins see all mock entries.
 - **Placeholder routes** listed above have no product functionality yet.
-- No booking-proposal sheet, proposal bubble, public confirm page, calendar, clients, catalog/admin screens, notifications bell, or file attachments in this repo yet.
+- No booking-proposal sheet, proposal bubble, public confirm page, calendar, clients, catalog screens, notifications bell, or file attachments in this repo yet.
 - Inbox mock state resets on full page reload. Locale/theme/layout preferences persist in `localStorage`; authentication restores through the HttpOnly refresh cookie, not Web Storage.
 - The PWA sends no business data offline; only the app shell is cached. Installed clients may need a reload/hard refresh after a new deployment when the service worker updates.
 - Accessibility and responsive behaviour follow the existing UI kit conventions (Radix primitives, focus rings, labelled controls); this README does not claim a formal WCAG audit.
