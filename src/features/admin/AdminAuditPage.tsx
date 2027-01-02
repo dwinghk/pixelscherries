@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { TBody, THead, TRow, Table, Td, Th } from "@/components/ui/table";
 import { useLocale } from "@/contexts/LocaleContext";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTimeWithYear } from "@/lib/format";
 import { listAdminAuditLogs } from "./api";
 import { AdminErrorState, AdminLoadingState } from "./AdminComponents";
 import type { AdminAuditEntry } from "./types";
@@ -162,7 +162,7 @@ export default function AdminAuditPage() {
                       (entry.action === "business.deleted" ? t("admin.audit.deletedBusiness") : "—");
                     return (
                       <TRow key={entry.id}>
-                        <Td>{formatDateTime(entry.createdAt, locale)}</Td>
+                        <Td>{formatDateTimeWithYear(entry.createdAt, locale)}</Td>
                         <Td>{actor ?? t("admin.audit.unknownActor")}</Td>
                         <Td>{t(`admin.audit.actions.${entry.action}`, { defaultValue: entry.action })}</Td>
                         <Td>{entry.entityType}</Td>

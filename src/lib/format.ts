@@ -51,6 +51,23 @@ export function formatLongDate(
   }).format(toDate(value));
 }
 
+export function formatDateTimeWithYear(
+  value: Date | string,
+  locale: string,
+  timeZone: string = SHOP_TIMEZONE
+): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone,
+  }).format(toDate(value));
+}
+
 /** Compact countdown text, e.g. "1h 30m" / "1 小時 30 分". */
 export function formatRemaining(ms: number, locale: string): string {
   const totalMinutes = Math.max(0, Math.ceil(ms / 60_000));

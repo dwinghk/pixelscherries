@@ -12,7 +12,7 @@ import { KpiStatCard } from "@/components/ui/kpi-stat-card";
 import { useToast } from "@/components/ui/toast-provider";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLocale } from "@/contexts/LocaleContext";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTimeWithYear } from "@/lib/format";
 import { getAdminBusiness, updateAdminBusiness } from "./api";
 import { AdminErrorState, AdminLoadingState, AdminStatusBadge } from "./AdminComponents";
 import { DeleteBusinessDialog } from "./DeleteBusinessDialog";
@@ -113,8 +113,8 @@ export default function AdminBusinessDetailPage() {
                   <div><dt className="text-subtle-foreground">{t("admin.detail.currency")}</dt><dd className="mt-1 text-foreground">{data.currency}</dd></div>
                   <div><dt className="text-subtle-foreground">{t("admin.detail.phone")}</dt><dd className="mt-1 text-foreground">{data.phone ?? t("admin.common.notSet")}</dd></div>
                   <div><dt className="text-subtle-foreground">{t("admin.detail.whatsapp")}</dt><dd className="mt-1 text-foreground">{data.whatsapp ?? t("admin.common.notSet")}</dd></div>
-                  <div><dt className="text-subtle-foreground">{t("admin.detail.created")}</dt><dd className="mt-1 text-foreground">{formatDateTime(data.createdAt, locale)}</dd></div>
-                  <div><dt className="text-subtle-foreground">{t("admin.detail.updated")}</dt><dd className="mt-1 text-foreground">{formatDateTime(data.updatedAt, locale)}</dd></div>
+                  <div><dt className="text-subtle-foreground">{t("admin.detail.created")}</dt><dd className="mt-1 text-foreground">{formatDateTimeWithYear(data.createdAt, locale)}</dd></div>
+                  <div><dt className="text-subtle-foreground">{t("admin.detail.updated")}</dt><dd className="mt-1 text-foreground">{formatDateTimeWithYear(data.updatedAt, locale)}</dd></div>
                 </dl>
               </CardContent>
             </Card>

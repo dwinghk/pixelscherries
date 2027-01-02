@@ -34,6 +34,31 @@ describe("useAdminQuery", () => {
     expect(load.mock.calls[0][1]).toBeInstanceOf(AbortSignal);
   });
 
+  it("attaches the abort signal to admin API requests", async () => {
+    let seenSignal: AbortSignal | undefined;
+    const authorizedFetch: ApiFetch = async (_path, init) => {
+      seenSignal = init?.signal ?? undefined;
+      return new Response(JSON.stringify({ data: { ok: true } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    const customWrapper = ({ children }: { children: ReactNode }) => (
+      <AuthProvider
+        client={createFakeAuthClient({ authorizedFetch })}
+        initialUser={testUserByRole("super_admin")}
+      >
+        {children}
+      </AuthProvider>
+    );
+    const load = (apiFetch: ApiFetch) =>
+      apiFetch("/admin/probe").then((response) => response.json());
+    const { result } = renderHook(() => useAdminQuery(load, []), { wrapper: customWrapper });
+
+    await waitFor(() => expect(result.current.data).toEqual({ data: { ok: true } }));
+    expect(seenSignal).toBeInstanceOf(AbortSignal);
+  });
+
   it("exposes an error and reloads", async () => {
     const load = vi
       .fn<() => Promise<string>>()

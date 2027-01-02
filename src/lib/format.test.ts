@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatLongDate, formatRemaining, formatTime, SHOP_TIMEZONE } from "./format";
+import {
+  formatDateTimeWithYear,
+  formatLongDate,
+  formatRemaining,
+  formatTime,
+  SHOP_TIMEZONE,
+} from "./format";
 
 describe("format helpers", () => {
   it("uses Hong Kong as the shop timezone", () => {
@@ -14,6 +20,12 @@ describe("format helpers", () => {
   it("formats a long date", () => {
     expect(formatLongDate("2026-12-30T06:00:00.000Z", "en")).toContain("2026");
     expect(formatLongDate("2026-12-30T06:00:00.000Z", "zh")).toContain("2026");
+  });
+
+  it("includes the year for retained audit and company timestamps", () => {
+    expect(formatDateTimeWithYear("2026-12-30T06:00:00.000Z", "en")).toContain("2026");
+    expect(formatDateTimeWithYear("2026-12-30T06:00:00.000Z", "en")).toContain("14:00");
+    expect(formatDateTimeWithYear("2026-12-30T06:00:00.000Z", "zh")).toContain("2026");
   });
 
   it("formats remaining time in each language", () => {

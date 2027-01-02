@@ -20,8 +20,10 @@ export function useAdminQuery<T>(
     let active = true;
     setLoading(true);
     setError(null);
+    const request: ApiFetch = (path, init) =>
+      apiFetch(path, { ...init, signal: controller.signal });
     loadRef
-      .current(apiFetch, controller.signal)
+      .current(request, controller.signal)
       .then((result) => {
         if (!active) return;
         setData(result);
