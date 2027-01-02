@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -107,6 +108,40 @@ describe("NewBusinessDialog", () => {
     await user.click(screen.getByRole("button", { name: "Create business" }));
 
     expect(await screen.findByText("Use at least 12 characters.")).toBeInTheDocument();
+    expect(calls).toBe(0);
+  });
+
+  it("clears the temporary password when canceled and reopened", async () => {
+    let calls = 0;
+    const user = userEvent.setup();
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <NewBusinessDialog open={open} onOpenChange={setOpen} onCreated={vi.fn()} />
+          <button type="button" onClick={() => setOpen(true)}>Reopen</button>
+        </>
+      );
+    }
+    renderAdminPage(
+      <Harness />,
+      createAdminFetch(() => {
+        calls += 1;
+        return adminJsonResponse({ data: created }, 201);
+      })
+    );
+
+    await fillBusinessStep(user);
+    await user.type(screen.getByLabelText("Owner name"), "Owner");
+    await user.type(screen.getByLabelText("Owner email"), "owner@example.com");
+    await user.type(screen.getByLabelText("Temporary password"), "correct-horse-battery");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Reopen" }));
+    await screen.findByRole("dialog");
+
+    await fillBusinessStep(user);
+    expect(screen.getByLabelText("Temporary password")).toHaveValue("");
     expect(calls).toBe(0);
   });
 });

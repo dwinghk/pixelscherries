@@ -5,6 +5,7 @@ import { initI18n } from "@/i18n";
 import type { AuthClient } from "@/features/auth/api";
 import type { User } from "@/features/auth/types";
 import { createFakeAuthClient, testUserByRole } from "@/test/auth-fixtures";
+import { adminJsonResponse, createAdminFetch } from "@/test/admin-fixtures";
 import App from "./App";
 
 beforeAll(async () => {
@@ -76,6 +77,26 @@ describe("product routes", () => {
 
   it("redirects a shop admin away from the platform area", async () => {
     renderApp("/admin", restored("shop_admin"));
+    expect(await screen.findByTestId("today-page")).toBeInTheDocument();
+  });
+
+  it("renders the real audit log route for a super admin", async () => {
+    const client = createFakeAuthClient({
+      restore: async () => testUserByRole("super_admin"),
+      authorizedFetch: createAdminFetch(() =>
+        adminJsonResponse({
+          data: { items: [], page: 1, per_page: 20, total: 0, total_pages: 0 },
+        })
+      ),
+    });
+    renderApp("/admin/audit", client);
+
+    expect(await screen.findByRole("heading", { name: "Audit log" })).toBeInTheDocument();
+    expect(await screen.findByText("No audit entries found.")).toBeInTheDocument();
+  });
+
+  it("redirects a shop admin away from the audit log", async () => {
+    renderApp("/admin/audit", restored("shop_admin"));
     expect(await screen.findByTestId("today-page")).toBeInTheDocument();
   });
 
